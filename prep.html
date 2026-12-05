@@ -98,7 +98,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--aspen-orange)}
 
 <!-- Sin SDK de Firebase, a proposito. Ver la nota de la cabecera. -->
 <script>
-var PORTAL_BUILD='89.1-live';
+var PORTAL_BUILD='95-live';
 console.log('%c[PORTAL] Aspen Delivery Prep build '+PORTAL_BUILD,'color:#fff;background:#e67e2e;padding:2px 6px;border-radius:3px');
 
 var PORTAL_GET_FN  ="https://us-central1-aspen-delivery-tracker.cloudfunctions.net/portalGet";
@@ -715,5 +715,307 @@ if(typeof _sum==='function')window._irespSummary=function(it){var h=_sum(it);SUM
 
 </script>
 <!-- ════════ /BUILD 87 PORTAL ════════ -->
+<!-- ════════ BUILD 92 PORTAL ════════ -->
+<!-- Camera or gallery, photos that show their upload, answers kept on the phone, a failed send can be retried.
+     Delete this block (or open the link with &p92=0 at the end) to go back to the build-91 page. -->
+<style id="p92css">
+/* BUILD 92 · customer page (light only, like the rest of the page) */
+.p92-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p92-btns.one{grid-template-columns:1fr}
+.p92-btns .p-addbtn{padding:12px 8px;font-size:14.5px;line-height:1.2}
+.p92-btns .p92-alt{background:var(--surface);color:var(--ink-strong);border:1.5px solid var(--aspen-black)}
+@media (max-width:350px){.p92-btns{grid-template-columns:1fr}}
+.p92-hint{font-size:13px;color:var(--ink-slate);line-height:1.5;margin-bottom:10px}
+.p92-tiles{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.p92-tiles:empty{display:none}
+.p92-tile{position:relative;width:76px;height:76px;border-radius:10px;background:#efe9dd;border:1px solid var(--border-soft)}
+.p92-tile img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
+.p92-tile.up img,.p92-tile.wait img,.p92-tile.fail img{opacity:.5}
+.p92-tile.fail{border:2px solid var(--st-danger)}
+.p92-tile .lab{position:absolute;left:0;right:0;bottom:0;margin:0;padding:4px 2px;border:0;font-family:inherit;font-weight:700;font-size:10.5px;line-height:1.2;text-align:center;color:#fff;background:rgba(26,20,16,.78);border-radius:0 0 9px 9px}
+.p92-tile button.lab{cursor:pointer;background:var(--st-danger);min-height:26px;font-size:11.5px}
+.p92-tile .bar{position:absolute;left:6px;right:6px;bottom:24px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);overflow:hidden}
+.p92-tile .bar i{display:block;height:100%;width:0;background:var(--aspen-orange);transition:width .2s}
+.p92-tile .okm{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:var(--st-success);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+.p92-tile .no{position:absolute;inset:0 0 20px 0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--st-danger)}
+.p92-tile .sp{position:absolute;left:50%;top:22px;width:24px;height:24px;margin-left:-12px;border:3px solid #dbd3c3;border-top-color:var(--aspen-orange);border-radius:50%;animation:sp .8s linear infinite}
+.p92-tile .x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--aspen-black);color:#fff;font-size:15px;line-height:20px;padding:0;cursor:pointer}
+.p92-tile .x:after{content:"";position:absolute;inset:-9px}
+.p92-status{font-size:12.5px;line-height:1.45;color:var(--ink-slate);margin-top:8px}
+.p92-status:empty{display:none}
+.p92-status.good{color:#166534;font-weight:700}
+.p92-status.warn{color:#9a3412}
+.p92-status button,.p92-note button{font:inherit;font-weight:800;min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid currentColor;background:#fff;color:inherit;cursor:pointer;margin:6px 6px 0 0}
+.p92-note{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.45}
+.p92-note:empty{display:none}
+.p92-note.warn{background:#fff3e8;border:1px solid #f6c9a4;color:#9a3412}
+.p92-note.info{background:#eef5f8;border:1px solid #cfe2ea;color:var(--aspen-deep)}
+.p92-kept{text-align:center;color:var(--ink-mid);font-size:12px;line-height:1.45;margin-top:10px}
+.p-send.p92-busy{opacity:.6;box-shadow:none}
+.p92-panel{background:var(--surface);border-radius:16px;padding:22px 18px;margin-bottom:14px;text-align:center;border:1px solid var(--border-soft);box-shadow:0 1px 3px rgba(26,20,16,.06)}
+.p92-panel.warn{border:2px solid var(--aspen-orange)}
+.p92-panel .ic{font-size:36px;line-height:1}
+.p92-panel h2{font-size:20px;margin:10px 0 6px;font-weight:800}
+.p92-panel p{font-size:14px;line-height:1.5;color:var(--ink-slate);margin:0 0 14px}
+.p92-panel p b{color:var(--ink-strong)}
+.p92-panel .sp{width:32px;height:32px;border:3px solid #dbe3ea;border-top-color:var(--aspen-orange);border-radius:50%;margin:0 auto;animation:sp .8s linear infinite}
+.p92-auto{font-size:12.5px;color:var(--ink-mid);margin-top:10px;min-height:18px}
+.p92-call{display:block;margin-top:14px;font-size:14.5px;font-weight:700;color:var(--aspen-deep);min-height:44px;line-height:44px;text-decoration:none;border:1.5px solid var(--border-soft);border-radius:12px}
+.p92-link{display:block;width:100%;margin-top:8px;min-height:44px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--ink-slate);text-decoration:underline;cursor:pointer}
+.p92-sum .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:14px}
+.p92-sum .kv:last-child{border-bottom:0}
+.p92-sum .kv span{color:var(--ink-mid)}
+.p92-sum .kv b{text-align:right;overflow-wrap:anywhere}
+.p92-tile button:focus-visible,.p92-status button:focus-visible,.p92-note button:focus-visible,.p92-link:focus-visible,.p92-call:focus-visible{outline:3px solid var(--aspen-teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.p92-tile .sp,.p92-panel .sp{animation-duration:2.5s}.p92-tile .bar i{transition:none}}
+</style>
+<script id="p92js">
+/* ═══════════════════════════════════════════════════════════════════════
+   BUILD 92 · the customer page (prep.html)
+   1 · photos: "Take a photo" (camera) or "Choose from my photos" (gallery, several at once)
+   2 · every photo shows up at once and shows its upload; the ones with a check are on the server
+   3 · a photo that did not upload is retried by itself and is NEVER sent inline (the server trims
+       each entry to 700 characters, so an inline photo arrived broken)
+   4 · the answers and the uploaded photos are kept on this phone until the form is sent
+   5 · a failed send keeps the form and offers "Try again"; if the server already has it, the
+       customer lands on the "received" page
+   It talks to the same two functions with the same bodies as before. Nothing on the server changes.
+   Off: delete this block, or add &p92=0 to the link.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function(){try{
+if(/[#&?]p92=0(&|$)/.test(String(location.hash||'')+'&'+String(location.search||''))){console.log('[P92] off by link');return}
+var P92=window.P92={state:'form',dead:false};
+P92.cfg={maxPerGroup:10,photoTimeout:60000,photoAuto:[3000,8000,15000],finalAuto:[5000,8000,12000,20000,30000],finalAutoMax:40,draftDays:21};
+var G=['access','levelPhotos','electricity','wipPhotos'];
+P92.items={access:[],levelPhotos:[],electricity:[],wipPhotos:[]};
+var esc=function(s){return typeof _iesc==='function'?_iesc(s):String(s==null?'':s)};
+var TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+var seq=0,busy=false;
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function host(){return document.getElementById('intakePortalRoot')}
+function formOpen(){return !!(window._PORTAL&&_PORTAL.it&&!_PORTAL.it.submitted&&Array.isArray(_PORTAL.access))}
+
+/* ---------- 1 · the photo field: camera or gallery ---------- */
+window._photoField=function(group,hint){
+return (typeof _pExample==='function'?_pExample(group):'')+'<div class="p92-hint">'+hint+'</div>'+
+(TOUCH?'<input id="cam_'+group+'" type="file" accept="image/*" capture="environment" style="display:none" onchange="intakeFiles(this,\''+group+'\')">':'')+
+'<input id="file_'+group+'" type="file" accept="image/*" multiple style="display:none" onchange="intakeFiles(this,\''+group+'\')">'+
+'<div class="p92-btns'+(TOUCH?'':' one')+'">'+
+(TOUCH?'<button type="button" class="p-addbtn" onclick="P92.pick(\'cam_'+group+'\')">&#128247; Take a photo</button>':'')+
+'<button type="button" class="p-addbtn'+(TOUCH?' p92-alt':'')+'" onclick="P92.pick(\'file_'+group+'\')">&#128444;&#65039; '+(TOUCH?'Choose from my photos':'Choose photos')+'</button></div>'+
+'<div id="thumbs_'+group+'" class="p92-tiles"></div>'+
+'<div id="p92st_'+group+'" class="p92-status" role="status" aria-live="polite"></div>'};
+P92.pick=function(id){var el=document.getElementById(id);if(el)el.click()};
+
+/* ---------- 2 · the list of photos and what the customer sees ---------- */
+function live(g){return P92.items[g].filter(function(x){return x.st!=='bad'})}
+function sync(g){if(!formOpen())return;_PORTAL[g]=P92.items[g].filter(function(x){return x.st==='ok'&&x.url}).map(function(x){return x.url})}
+P92.counts=function(){var c={ok:0,busy:0,fail:0,bad:0};G.forEach(function(g){P92.items[g].forEach(function(x){if(x.st==='ok')c.ok++;else if(x.st==='fail')c.fail++;else if(x.st==='bad')c.bad++;else c.busy++})});return c};
+function tileHtml(g,it,i){var n=i+1,h='<div class="p92-tile '+it.st+'" data-id="'+it.id+'">';
+if(it.st==='prep')h+='<div class="sp" aria-hidden="true"></div><div class="lab">Preparing</div>';
+else if(it.st==='bad')h+='<div class="no" aria-hidden="true">!</div><div class="lab">Can’t use</div>';
+else{h+='<img src="'+esc(it.b64||it.url)+'" alt="Photo '+n+(it.st==='ok'?', sent':', not sent yet')+'">';
+if(it.st==='up')h+='<div class="bar"><i style="width:'+(it.pct||0)+'%"></i></div><div class="lab">'+(it.pct?'Sending '+it.pct+'%':'Sending')+'</div>';
+else if(it.st==='wait')h+='<div class="lab">Waiting</div>';
+else if(it.st==='fail')h+='<button type="button" class="lab" onclick="P92.retry(\''+g+'\','+it.id+')">↻ Retry</button>';
+else if(it.st==='ok')h+='<div class="okm" aria-hidden="true">✓</div>'}
+return h+'<button type="button" class="x" aria-label="Remove photo '+n+'" onclick="P92.remove(\''+g+'\','+it.id+')">×</button></div>'}
+function statusOf(g){var L=P92.items[g],lv=live(g),ok=0,bz=0,fl=0,rd=0,big=0,lim=0;
+L.forEach(function(x){if(x.st==='ok')ok++;else if(x.st==='fail')fl++;else if(x.st==='bad'){if(x.err==='limit')lim++;else if(x.err==='big')big++;else rd++}else bz++});
+var t='',cls='';
+if(bz)t='Sending photo '+Math.min(ok+1,lv.length)+' of '+lv.length+'. Keep this page open. The ones with a check are already safe with Aspen Spas.';
+else if(fl){cls='warn';t=plural(fl,'photo')+' did not go through yet. We will try again when your signal is back. <button type="button" onclick="P92.retryAll()">Try now</button>'}
+else if(ok){cls='good';t='✓ '+plural(ok,'photo')+' safe with Aspen Spas.'}
+if(rd)t+=(t?'<br>':'')+'We could not read '+(rd===1?'one photo':rd+' photos')+'. On an iPhone, set Settings → Camera → Formats to “Most Compatible” and take it again.';
+if(big)t+=(t?'<br>':'')+(big===1?'One photo is':big+' photos are')+' too large for us to receive. Please take '+(big===1?'it':'them')+' again.';
+if(lim)t+=(t?'<br>':'')+'We already have the maximum number of photos for this delivery.';
+return {t:t,cls:cls}}
+function paint(g){var c=document.getElementById('thumbs_'+g);if(!c)return;
+c.innerHTML=P92.items[g].map(function(it,i){return tileHtml(g,it,i)}).join('');
+var s=document.getElementById('p92st_'+g);if(s){var o=statusOf(g);s.className='p92-status'+(o.cls?' '+o.cls:'');if(s.innerHTML!==o.t)s.innerHTML=o.t}
+P92.btn();if(typeof _pProgress==='function')setTimeout(_pProgress,0)}
+function tick(it){var el=document.querySelector('.p92-tile[data-id="'+it.id+'"]');if(!el)return;var b=el.querySelector('.bar i'),l=el.querySelector('.lab');if(b)b.style.width=(it.pct||0)+'%';if(l)l.textContent=it.pct?'Sending '+it.pct+'%':'Sending'}
+window._intakeThumbs=function(g){if(P92.items[g])paint(g)};
+function find(g,id){var L=P92.items[g]||[];for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
+P92.remove=function(g,id){var it=find(g,id);if(!it)return;it.gone=true;try{if(it.xhr)it.xhr.abort()}catch(e){}
+P92.items[g]=P92.items[g].filter(function(x){return x!==it});sync(g);paint(g);P92.notice();P92.save()};
+P92.retry=function(g,id){var it=find(g,id);if(!it||it.st!=='fail')return;if(P92.dead){P92.notice();return}it.st='wait';paint(g);pump()};
+P92.retryAll=function(){if(P92.dead){P92.notice();return}G.forEach(function(g){var ch=false;P92.items[g].forEach(function(x){if(x.st==='fail'){x.st='wait';ch=true}});if(ch)paint(g)});P92.notice();pump()};
+
+/* ---------- 3 · picking, shrinking and uploading, one photo at a time ---------- */
+window.intakeFiles=async function(input,group){
+var files=Array.prototype.slice.call((input&&input.files)||[]);try{input.value=''}catch(e){}
+if(!files.length||!formOpen()||!P92.items[group])return;
+for(var i=0;i<files.length;i++){
+if(live(group).length>=P92.cfg.maxPerGroup){if(typeof showToast==='function')showToast('Max 10 photos per section','warn');break}
+P92.items[group].push({id:++seq,g:group,st:'prep',file:files[i],pct:0,tries:0})}
+paint(group);pump()};
+function nextItem(){var w=null;for(var k=0;k<G.length;k++){var L=P92.items[G[k]];for(var i=0;i<L.length;i++){if(L[i].st==='prep')return L[i];if(L[i].st==='wait'&&!w)w=L[i]}}return w}
+function pump(){if(busy||P92.dead)return;var it=nextItem();if(!it)return;busy=true;
+step(it).catch(function(e){console.warn('[P92] photo',e)}).then(function(){busy=false;if(!it.gone){sync(it.g);paint(it.g);P92.notice();P92.save()}
+if(P92.dead){G.forEach(function(g){var L=P92.items[g],k=L.filter(function(x){return x.st!=='prep'});k.forEach(function(x){if(x.st==='wait')x.st='fail'});P92.items[g]=k;paint(g)});P92.notice();return}
+pump()})}
+async function step(it){
+if(it.file&&!it.b64){try{it.b64=await compressImage(it.file,1100,0.6)}catch(e){console.warn('[P92] could not read a photo',e);it.st='bad';it.err='read';it.file=null;return}it.file=null}
+if(it.gone)return;
+it.st='up';it.pct=0;paint(it.g);
+try{it.url=await upload(it);it.st='ok';it.err=''}
+catch(e){if(it.gone)return;var code=String((e&&e.code)||'');it.tries++;
+if(code==='bad_image'){it.st='bad';it.err='read'}
+else if(code==='image_too_big'){it.st='bad';it.err='big'}
+else if(code==='too_many_photos'){it.st='bad';it.err='limit'}
+else if(code==='not_found'||code==='expired'){it.st='fail';P92.dead=true}
+else{it.st='fail';var d=P92.cfg.photoAuto[it.tries-1];if(d)setTimeout(function(){if(!it.gone&&it.st==='fail'&&!P92.dead){it.st='wait';paint(it.g);pump()}},d)}}}
+/* first the upload that can show its progress; if the phone reports a network error, once more through
+   pPost(), the same road the photos have used since build 77 */
+function upload(it){return xhrUp(it).catch(function(e){if(!e||e.code!=='network'||it.gone)throw e;
+return pPost({kind:'photo',dataUrl:it.b64},1).then(function(j){if(j&&/^https:\/\//.test(String(j.url||'')))return j.url;throw {code:'network'}},
+function(err){var m=String((err&&err.message)||'');throw {code:/^(bad_image|image_too_big|too_many_photos|not_found|expired)$/.test(m)?m:'network'}})})}
+function xhrUp(it){return new Promise(function(res,rej){
+var x=new XMLHttpRequest();it.xhr=x;x.open('POST',PORTAL_POST_FN);x.setRequestHeader('Content-Type','application/json');x.timeout=P92.cfg.photoTimeout;
+if(x.upload)x.upload.onprogress=function(e){if(e&&e.lengthComputable&&e.total){it.pct=Math.max(1,Math.min(99,Math.round(e.loaded*100/e.total)));tick(it)}};
+x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}
+if(x.status>=200&&x.status<300&&j&&j.ok===true&&/^https:\/\//.test(String(j.url||'')))res(j.url);else rej({code:(j&&j.error)||('HTTP '+x.status)})};
+x.onerror=function(){rej({code:'network'})};x.ontimeout=function(){rej({code:'timeout'})};x.onabort=function(){rej({code:'abort'})};
+x.send(JSON.stringify({id:_PID,t:_PTOK,kind:'photo',dataUrl:it.b64}))})}
+
+/* ---------- 4 · the draft kept on this phone ---------- */
+function key(){return 'aspen_prep_'+String(window._PID||'')}
+P92.canStore=(function(){try{localStorage.setItem('aspen_prep_t','1');localStorage.removeItem('aspen_prep_t');return true}catch(e){return false}})();
+P92.save=function(){if(!P92.canStore||!formOpen()||P92.state==='done')return;try{
+var P=_PORTAL,d={v:1,at:Date.now(),levelOk:!!P.levelOk,wipOk:!!P.wipOk,payment:String(P.payment||''),notes:String(P.notes||'').slice(0,2000),pick:(window.P86&&P86.pick)?{k:P86.pick.k||'',slot:P86.pick.slot||'any'}:null,ph:{}};
+var any=d.levelOk||d.wipOk||d.payment||d.notes||(d.pick&&d.pick.k);
+G.forEach(function(g){d.ph[g]=P92.items[g].filter(function(x){return x.st==='ok'&&x.url}).map(function(x){return x.url});if(d.ph[g].length)any=true});
+if(any)localStorage.setItem(key(),JSON.stringify(d));else localStorage.removeItem(key())}catch(e){}};
+P92.load=function(){if(!P92.canStore)return null;try{var d=JSON.parse(localStorage.getItem(key())||'null');
+if(!d||d.v!==1||!d.at||Date.now()-d.at>P92.cfg.draftDays*864e5)return null;
+var any=d.levelOk||d.wipOk||d.payment||d.notes||(d.pick&&d.pick.k)||G.some(function(g){return d.ph&&Array.isArray(d.ph[g])&&d.ph[g].length});
+return any?d:null}catch(e){return null}};
+P92.clear=function(){try{localStorage.removeItem(key())}catch(e){}};
+var _sv=null;function saveSoon(){if(P92.state!=='form')return;clearTimeout(_sv);_sv=setTimeout(P92.save,400)}
+['input','change','click'].forEach(function(ev){document.addEventListener(ev,saveSoon,true)});
+function restore(d){var P=_PORTAL,root=host();if(!root)return false;
+P.levelOk=!!d.levelOk;P.wipOk=!!d.wipOk;P.notes=String(d.notes||'');
+var c1=root.querySelector('.p-card[data-step="level"] input[type=checkbox]');if(c1)c1.checked=P.levelOk;else P.levelOk=false;
+var c2=root.querySelector('.p-card[data-step="wip"] input[type=checkbox]');if(c2)c2.checked=P.wipOk;else P.wipOk=false;
+var radios=root.querySelectorAll('input[name=ipay]'),ix=['store','card','check'].indexOf(d.payment);
+if(radios.length===3&&ix>=0){radios[ix].checked=true;P.payment=d.payment}
+var nt=document.getElementById('intakeNotes');if(nt)nt.value=P.notes;
+G.forEach(function(g){var urls=(d.ph&&Array.isArray(d.ph[g]))?d.ph[g]:[];if(!document.getElementById('thumbs_'+g))return;
+P92.items[g]=urls.filter(function(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)}).slice(0,P92.cfg.maxPerGroup).map(function(u){return {id:++seq,g:g,st:'ok',url:u,pct:100,tries:0}});sync(g)});
+try{if(d.pick&&d.pick.k&&window.P86&&document.getElementById('p86pick')){var sl=(P.it.pinfo&&Array.isArray(P.it.pinfo.slots))?P.it.pinfo.slots:[];
+if(sl.some(function(s){return s&&s.k===d.pick.k})){P86.pick.k=d.pick.k;P86.slot(/^(any|am|pm)$/.test(d.pick.slot)?d.pick.slot:'any')}}}catch(e){}
+return true}
+P92.startOver=function(){P92.clear();G.forEach(function(g){P92.items[g].forEach(function(x){x.gone=true;try{if(x.xhr)x.xhr.abort()}catch(e){}});P92.items[g]=[]});
+if(!window._PORTAL||!_PORTAL.it)return;var it=_PORTAL.it,id=_PORTAL.id;
+_PORTAL={id:id,it:it,access:[],levelPhotos:[],electricity:[],wipPhotos:[],levelOk:false,wipOk:false,payment:'',notes:''};
+try{if(window.P86)P86.pick={k:'',slot:'any'}}catch(e){}
+P92._fresh=true;P92._nk='';var h=host();if(h)h.innerHTML=_portalShell(_portalFormHtml(it));try{h.scrollTop=0}catch(e){}};
+
+/* ---------- 5 · after the form is drawn ---------- */
+function afterForm(){var root=host();if(!root||!formOpen())return;var send=root.querySelector('.p-send');if(!send||document.getElementById('p92notice'))return;
+P92.state='form';
+send.insertAdjacentHTML('beforebegin','<div id="p92notice" class="p92-note" role="status" aria-live="polite"></div>');
+if(P92.canStore)send.insertAdjacentHTML('afterend','<div class="p92-kept">Your answers are kept on this phone until you send them. If the page reloads, nothing is lost.</div>');
+var d=P92._fresh?null:P92.load();P92._fresh=false;
+if(d&&!P92.counts().ok&&!P92.counts().busy){if(restore(d)){var first=root.querySelector('#pProg')||root.querySelector('.p-card');
+if(first)first.insertAdjacentHTML('beforebegin','<div id="p92draft" class="p92-note info">&#128075; <b>Welcome back.</b> We kept what you had already filled in on this phone. <button type="button" onclick="P92.startOver()">Start over</button></div>')}}
+G.forEach(paint);P92.notice()}
+var _form=window._portalFormHtml;
+if(typeof _form==='function')window._portalFormHtml=function(it){var h=_form(it);setTimeout(afterForm,0);return h};
+var _subm=window._portalSubmittedHtml;
+if(typeof _subm==='function')window._portalSubmittedHtml=function(it){try{P92.state='done';P92.clear()}catch(e){}return _subm(it)};
+/* the page that says the form could not be opened gets a button */
+var _msg=window._portalMsg;
+if(typeof _msg==='function')window._portalMsg=function(t,s){var h=_msg(t,s);try{var tail='</div></div></div></div>';
+if(t==='We could not open your form'&&h.slice(-tail.length)===tail)h=h.slice(0,h.length-18)+'<button type="button" class="p-send" style="margin-top:16px" onclick="location.reload()">Try again</button>'+h.slice(h.length-18)}catch(e){}return h};
+
+/* ---------- 6 · the Send button ---------- */
+P92.btn=function(){var b=document.querySelector('#intakePortalRoot .p-send[onclick*="submitIntake"]');if(!b)return;var c=P92.counts();
+var t=c.busy?'Photos still sending ('+c.busy+')…':'Send Information';if(b.textContent!==t)b.textContent=t;b.classList.toggle('p92-busy',!!c.busy);b.setAttribute('aria-disabled',c.busy?'true':'false')};
+P92.notice=function(kind){var n=document.getElementById('p92notice');if(typeof kind==='string')P92._nk=kind;if(!n)return;var c=P92.counts(),h='',cls='p92-note',k=P92._nk||'';
+if(P92.dead){cls+=' warn';h='<b>This link is no longer open.</b> Please call Aspen Spas at <a href="tel:3147765050">314-776-5050</a> and we will send you a fresh one. Your answers are still on this phone.'}
+else if(k&&c.busy){cls+=' info';h='<b>Almost there.</b> '+plural(c.busy,'photo')+' still sending. Tap Send Information again when '+(c.busy===1?'it has':'they have')+' a check.'}
+else if(k&&!c.fail){cls+=' info';h='<b>\u2713 Your photos are in.</b> Tap Send Information.'}
+else if(k&&c.fail){cls+=' warn';h='<b>'+plural(c.fail,'photo')+' did not go through.</b> You can try again, or send the form without '+(c.fail===1?'it':'them')+'.<br><button type="button" onclick="P92.retryAll()">Try '+(c.fail===1?'it':'them')+' again</button><button type="button" onclick="P92.dropFailed()">Send without '+(c.fail===1?'it':'them')+'</button>'}
+n.className=cls;if(n.innerHTML!==h)n.innerHTML=h};
+P92.dropFailed=function(){G.forEach(function(g){var L=P92.items[g],k=L.filter(function(x){return x.st!=='fail'});if(k.length!==L.length){L.forEach(function(x){if(x.st==='fail')x.gone=true});P92.items[g]=k;sync(g);paint(g)}});P92.notice();P92.save();P92.send()};
+P92.send=function(){if(!formOpen())return;var c=P92.counts();
+if(P92.dead){P92.notice();return}
+if(c.busy){P92.notice('busy');var n=document.getElementById('p92notice');try{if(n)n.scrollIntoView({block:'center'})}catch(e){}return}
+if(c.fail){P92.notice('fail');var n2=document.getElementById('p92notice');try{if(n2)n2.scrollIntoView({block:'center'})}catch(e){}return}
+G.forEach(sync);
+/* same checks and same answer as build 91 */
+var P=_PORTAL,it=P.it,rq=it.requested||{},miss=[];
+if(rq.access&&!P.access.length)miss.push('access photos');
+if(rq.level){if(!P.levelOk)miss.push('confirm the pad is level');if(!P.levelPhotos.length)miss.push('a photo of the pad')}
+if(rq.wip&&!P.wipOk)miss.push('confirm the 15ft conduit + adapters are ready');
+if(rq.electricity&&!P.electricity.length)miss.push('a photo of the breaker box');
+if(rq.payment&&!P.payment)miss.push('how you will pay the balance');
+P92._nk='';P92.notice();
+if(miss.length){alert('Before sending, please add:\n\n• '+miss.join('\n• '));return}
+var resp={};
+if(rq.access)resp.access=P.access.slice();
+if(rq.level){resp.levelOk=P.levelOk;resp.levelPhotos=P.levelPhotos.slice()}
+if(rq.wip){resp.wipOk=P.wipOk;if(P.wipPhotos.length)resp.wipPhotos=P.wipPhotos.slice()}
+if(rq.electricity)resp.electricity=P.electricity.slice();
+if(rq.payment)resp.payment=P.payment;
+if(P.notes)resp.notes=P.notes;
+P92.resp=resp;P92.tries=0;P92.save();attempt()};
+window.submitIntake=function(){return P92.send()};
+
+/* ---------- 7 · sending, and what happens when it does not go through ---------- */
+var _auto=null,_cd=null;
+function stopAuto(){clearTimeout(_auto);clearInterval(_cd);_auto=null;_cd=null}
+function shellEl(){var h=host();if(!h)return null;for(var i=0;i<h.children.length;i++)if(h.children[i].id!=='p92panel')return h.children[i];return null}
+function panel(inner){var h=host();if(!h)return;var f=shellEl();if(f)f.style.display='none';var p=document.getElementById('p92panel');if(!p){p=document.createElement('div');p.id='p92panel';h.appendChild(p)}
+p.innerHTML=_portalShell(inner);try{h.scrollTop=0}catch(e){}}
+function niceDay(k){try{var a=String(k).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}catch(e){return k}}
+function summary(){var r=P92.resp||{},rq=(_PORTAL.it&&_PORTAL.it.requested)||{},rows=[];
+if(rq.access)rows.push(['Access photos',plural((r.access||[]).length,'photo')+' saved']);
+if(rq.level)rows.push(['Pad is level',(r.levelOk?'Yes':'No')+' · '+plural((r.levelPhotos||[]).length,'photo')]);
+if(rq.wip)rows.push(['Wiring ready',(r.wipOk?'Yes':'No')+((r.wipPhotos||[]).length?' · '+plural(r.wipPhotos.length,'photo'):'')]);
+if(rq.electricity)rows.push(['Breaker box',plural((r.electricity||[]).length,'photo')]);
+if(rq.payment)rows.push(['Balance',r.payment==='store'?'Pay at the store':r.payment==='card'?'Call me to pay by card':r.payment==='check'?'Check at delivery':String(r.payment||'')]);
+try{if(window.P86&&P86.pick&&P86.pick.k)rows.push(['Preferred day',niceDay(P86.pick.k)+(P86.pick.slot&&P86.pick.slot!=='any'?' ('+String(P86.pick.slot).toUpperCase()+')':'')])}catch(e){}
+if(r.notes)rows.push(['Your note',String(r.notes).length>90?String(r.notes).slice(0,90)+'…':String(r.notes)]);
+return '<div class="p-card p92-sum"><div class="p-card-h"><span>Ready to send</span></div>'+rows.map(function(x){return '<div class="kv"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>'}
+function attempt(){stopAuto();P92.state='sending';
+panel('<div class="p92-panel" role="status" aria-live="polite"><div class="sp" aria-hidden="true"></div><h2>Sending your information…</h2><p>Keep this page open for a moment.</p></div>');
+pPost({kind:'final',resp:P92.resp},1).then(function(){finish(null)}).catch(function(e){console.warn('[P92] the form did not go through',e&&e.message);
+var m=String((e&&e.message)||'');
+check().then(function(c){if(P92.state!=='sending')return;
+if(c.done)return finish(c.it);
+if(c.dead||/^(not_found|expired)$/.test(m)||/^HTTP 4(04|10)$/.test(m))return deadEnd();
+retryPanel()})})}
+function check(){return fetch(PORTAL_GET_FN+'?id='+encodeURIComponent(_PID)+'&t='+encodeURIComponent(_PTOK),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok===true&&j.intake&&j.intake.submitted)return {done:true,it:j.intake};
+if(j&&j.ok===false&&(j.error==='expired'||j.error==='not_found'))return {dead:true};return {}}).catch(function(){return {}})}
+function finish(srv){stopAuto();var it=_PORTAL.it;
+it.resp=(srv&&srv.resp)||P92.resp;it.submittedAt=(srv&&srv.submittedAt)||Date.now();
+if(srv&&srv.pinfo)it.pinfo=srv.pinfo;if(srv&&srv.datePref)it.datePref=srv.datePref;
+it.submitted=true;P92.state='done';P92.clear();
+var h=host();if(h){h.innerHTML=_portalShell(_portalSubmittedHtml(it));try{h.scrollTop=0}catch(e){}}}
+function deadEnd(){stopAuto();P92.state='dead';P92.dead=true;
+panel('<div class="p92-panel warn"><div class="ic" aria-hidden="true">&#128231;</div><h2>This link is no longer open</h2><p>Your answers are still on this phone. Call Aspen Spas and we will send you a fresh link.</p><a class="p92-call" href="tel:3147765050">Call Aspen Spas · 314-776-5050</a><button type="button" class="p92-link" onclick="P92.back()">Back to my answers</button></div>')}
+function retryPanel(){P92.state='retry';P92.tries=(P92.tries||0)+1;
+panel('<div class="p92-panel warn" role="alert"><div class="ic" aria-hidden="true">&#128246;</div><h2>It did not go through yet</h2><p>This usually means a weak signal. <b>Nothing was lost.</b> Your photos and answers are still here.</p>'+
+'<button type="button" class="p-send" onclick="P92.tryNow()">Try again</button><div class="p92-auto" id="p92auto" aria-live="polite"></div>'+
+'<a class="p92-call" href="tel:3147765050">Call Aspen Spas · 314-776-5050</a><button type="button" class="p92-link" onclick="P92.back()">Back to my answers</button></div>'+summary());
+var A=P92.cfg.finalAuto,d=A[Math.min(P92.tries-1,A.length-1)],el=document.getElementById('p92auto');
+if(P92.tries>P92.cfg.finalAutoMax||!d){if(el)el.textContent='Tap Try again when your signal is back.';return}
+var left=Math.max(1,Math.round(d/1000));function show(){if(el)el.textContent='We also keep trying by ourselves. Next try in '+left+' s.'}show();
+_cd=setInterval(function(){left--;if(left>0)show()},1000);
+_auto=setTimeout(function(){if(P92.state==='retry')attempt()},d)}
+P92.tryNow=function(){if(P92.state==='retry')attempt()};
+P92.back=function(){stopAuto();var p=document.getElementById('p92panel');if(p)p.remove();var f=shellEl();if(f)f.style.display='';P92.state='form';P92.notice('');P92.btn()};
+window.addEventListener('online',function(){try{if(P92.state==='retry')attempt();else if(P92.state==='form')P92.retryAll()}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(!document.hidden&&P92.state==='form'&&P92.counts().fail&&navigator.onLine!==false)P92.retryAll()}catch(e){}});
+/* leaving with photos still uploading: the browser asks first */
+window.addEventListener('beforeunload',function(e){try{if(P92.state==='form'&&P92.counts().busy){e.preventDefault();e.returnValue='';return ''}}catch(_e){}});
+console.log('[PORTAL] build 92 additions ready');
+}catch(e){console.error('[P92] failed to start — the page keeps working as in build 91',e)}})();
+</script>
+<!-- ════════ /BUILD 92 PORTAL ════════ -->
 </body>
 </html>
