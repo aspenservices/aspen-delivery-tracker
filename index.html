@@ -2183,8 +2183,8 @@ const db=firebase.database();
 // Every other open client is listening and, on seeing a higher build, force-reloads
 // itself with a cache-busting URL so it pulls the fresh file from GitHub Pages. This
 // guarantees every user is on the newest version without anyone re-uploading anything.
-const APP_BUILD   = 2026120702;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
-const APP_VERSION = 'v2026.12.07 (build 103) — Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
+const APP_BUILD   = 2026120703;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
+const APP_VERSION = 'v2026.12.07 (build 104) — El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
 console.log('%c[VERSION] Aspen Delivery Tracker '+APP_VERSION+' — build '+APP_BUILD,'color:#fff;background:#D4772C;padding:2px 8px;border-radius:4px;font-weight:700');
 const dbAppMeta=db.ref('app_meta/build');
 
@@ -22628,5 +22628,148 @@ console.log('%c[BUILD 103] dt103 ready'+(G.on()?'':' (off on this device)'),'col
 }catch(e){console.error('[dt103] failed to start \u2014 the app stays as build 102',e)}})();
 </script>
 <!-- ════════ /BUILD 103 ════════ -->
+
+<!-- ════════ BUILD 104 · THE CUSTOMER LINK ════════ -->
+<!-- One link per delivery that the app never replaces by itself, an expiry that follows the ticket, the form re-opened on the same link when the office asks again, and a list of customers who may hold a link that no longer opens. Delete this block, or open the app with ?dt104=off, and the app is build 103. -->
+<style id="dt104Style">
+html:not(.dt104-off) .t104-w{margin-top:8px;padding:8px 10px;border:1.5px solid #C2521C;border-radius:8px;background:#FDEEE6;color:#7A2E0B;font-size:13px;font-weight:700;line-height:1.35}
+html:not(.dt104-off) .t104-bg{position:fixed;inset:0;z-index:100020;background:rgba(26,20,16,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+html:not(.dt104-off) .t104-sh{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FFFBF7;color:#1a1410;border-radius:16px;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
+@media (max-width:700px){
+html:not(.dt104-off) .t104-bg{align-items:flex-end;padding:0}
+html:not(.dt104-off) .t104-sh{border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+}
+html:not(.dt104-off) .t104-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+html:not(.dt104-off) .t104-h h3{margin:0;font-size:19px;font-weight:800}
+html:not(.dt104-off) .t104-x{width:44px;height:44px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:transparent;color:#1a1410;font-size:18px;cursor:pointer}
+html:not(.dt104-off) .t104-x:focus-visible,html:not(.dt104-off) .t104-l button:focus-visible{outline:3px solid #134A63;outline-offset:2px}
+html:not(.dt104-off) .t104-p{margin:6px 0 4px;color:#5a4c40}
+html:not(.dt104-off) .t104-k{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#A8451A}
+html:not(.dt104-off) .t104-e{margin:0;color:#5a4c40}
+html:not(.dt104-off) .t104-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html:not(.dt104-off) .t104-l button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid rgba(120,80,40,.25);border-radius:10px;background:#fff;color:#1a1410;font:inherit;text-align:left;cursor:pointer}
+html:not(.dt104-off) .t104-l b{flex:0 0 auto;max-width:45%;font-weight:800;overflow-wrap:anywhere}
+html:not(.dt104-off) .t104-l span{flex:1 1 auto;color:#5a4c40;font-size:13.5px}
+html:not(.dt104-off) .t104-l i{font-style:normal;color:#8A7C70}
+html:not(.dt104-off) .t104-t{width:100%;border-collapse:collapse;font-size:14px}
+html:not(.dt104-off) .t104-t td{padding:6px 0;border-bottom:1px solid #E9DFD2}
+html:not(.dt104-off) .t104-t td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;padding-left:12px}
+</style>
+<script id="dt104">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 104 \u00B7 THE CUSTOMER LINK
+   Found on Dec 7 2026, reproduced on the live files (plans/2026-12-07-build104-customer-link.md):
+   1 A link stopped working when the app handed it out again after the customer had used it: "Text the customer
+     what is missing", "Email the link" and the welcome-kit text each made a NEW link, so the one in every earlier
+     text said "Link not valid". Now a delivery keeps ONE link. A new one is made only by the "New link" button
+     (which says so) or when the server refuses the old one (build 86.3 check).
+   2 Asking again re-opens the form on that same link (what the new link did, without changing it).
+   3 A link expired on the date set when it was texted, even if the delivery moved later. Now its expiry follows the
+     ticket: delivery + 14 days (no date: 21 days, renewed; delivered: + 60 days). Links that had already expired for
+     deliveries still to come are revived the next time an office device opens the app.
+   4 The ticket says when an earlier text carries a link that no longer works; Settings \u2192 "Customer links" lists them.
+   Writes: intake/{id}/expires, and on "ask again" intake/{id} {submitted:false, reflected:false, requested, reopenedAt}
+   \u2014 the same fields the app already wrote, minus the token.   Off on one device: ?dt104=off (localStorage.dt104_off='1').
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){try{
+var D=window.dt83,X=window.dt84,Z=window.dt86;
+var G=window.dt104={};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function L(es,en){try{return typeof _L==='function'?_L(es,en):en}catch(e){return en}}
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function recs(){try{return AD()||[]}catch(e){return []}}
+function find(id){var r=null;recs().forEach(function(x){if(!r&&String(x.i)===String(id))r=x});return r}
+function node(id){try{return (typeof INTAKE!=='undefined'&&INTAKE&&INTAKE[id])||null}catch(e){return null}}
+function office(){try{return !!(currentUser&&currentUser.role&&currentUser.role!=='tech')}catch(e){return false}}
+function idArg(id){return /^\d+$/.test(String(id))?String(id):"'"+String(id).replace(/[^\w-]/g,'')+"'"}
+function dayOf(r){try{var d=parseDate(r&&r.dd);return d&&!isNaN(d.getTime())?d.getTime():0}catch(e){return 0}}
+function nm(r){try{return D&&D.niceName?D.niceName(r):(r.n||r.cal||'')}catch(e){return (r&&(r.n||r.cal))||''}}
+var DAY=864e5;
+G.on=function(){return ls('dt104_off')!=='1'};
+try{var _q=/[?&]dt104=(on|off)\b/.exec(location.search||'');if(_q)lset('dt104_off',_q[1]==='off'?'1':null)}catch(e){}
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 1 \u00B7 one link per delivery \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+var _alive=window._intakeAlive;
+if(typeof _alive==='function')window._intakeAlive=function(it){if(!G.on())return _alive.apply(this,arguments);return !!(it&&it.token)};
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 2 \u00B7 asking again re-opens the form on the same link \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+G.reopen=function(id){var it=node(id),r=find(id);if(!G.on()||!it||!it.token||!it.submitted||!r)return Promise.resolve(false);
+var req;try{req=intakeDefaultRequested(r)}catch(e){return Promise.resolve(false)}
+if(!Object.keys(req).some(function(k){return !!req[k]}))return Promise.resolve(false);
+var up={submitted:false,reflected:false,requested:req,reopenedAt:Date.now()};
+return db.ref('intake/'+id).update(up).then(function(){try{Object.assign(it,up)}catch(e){}
+try{pushActivity(id,'Customer form re-opened on the same link')}catch(e){}return true},function(e){console.warn('[dt104] re-open',e);return false})};
+if(X&&typeof X.askCustomer==='function'){var _ask=X.askCustomer;X.askCustomer=function(id){var self=this,a=arguments;if(!G.on())return _ask.apply(self,a);
+var go=function(){return _ask.apply(self,a)};try{return G.reopen(id).then(go,go)}catch(e){return go()}}}
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 3 \u00B7 the link lives as long as the delivery \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+G.need=function(r){var now=Date.now(),dd=dayOf(r);
+if(r.dl||r.co)return (+r.delivered_at||dd||0)+60*DAY;
+if(dd)return Math.max(dd+14*DAY,now+7*DAY);
+return now+21*DAY};
+G.kept=0;
+G.keep=function(id){var it=node(id),r=find(id);if(!G.on()||!office()||!it||!it.token||!r)return false;
+var need=G.need(r),cur=+it.expires||0;if(need<Date.now()||cur>=need-3*DAY)return false;
+it.expires=need;G.kept++;try{db.ref('intake/'+id+'/expires').set(need).catch(function(e){console.warn('[dt104] expiry',e)})}catch(e){}return true};
+(function(){var o=window.syncPortalInfo;if(typeof o!=='function')return;window.syncPortalInfo=function(id){try{G.keep(id)}catch(e){console.warn('[dt104] keep',e)}return o.apply(this,arguments)}})();
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 4 \u00B7 seeing it \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+/* texts sent before the link the ticket has now was made: the link in them does not open any more */
+G.stale=function(r,it){if(!r||!it||!it.token||!it.created)return 0;var h=Array.isArray(r.sms_history)?r.sms_history:[];
+return h.filter(function(e){return e&&+e.ts&&+e.ts<(+it.created)-60000}).length};
+G.upcoming=function(r){var dd=dayOf(r);return !!r&&!r.dl&&!r.co&&!r.hold&&!r._deleted&&(!dd||dd>=Date.now()-DAY)};
+G.scan=function(){var I={};try{I=INTAKE||{}}catch(e){}var now=Date.now(),R={links:0,submitted:0,opened:0,reopened:0,orphanUnseen:0,upcoming:0,upLinks:0,stale:[],quiet:[],expired:0,oldTokens:0};
+var by={};recs().forEach(function(r){by[String(r.i)]=r});
+Object.keys(I).forEach(function(id){var it=I[id]||{},r=by[id];if(!it.token)return;R.links++;if(it.submitted)R.submitted++;if(it.opened&&it.opened.n)R.opened++;
+if(!it.submitted&&(it.submittedAt||it.resp))R.reopened++;if(!r){if(it.submitted&&!it.reflected)R.orphanUnseen++;return}
+if(!G.upcoming(r))return;R.upLinks++;if(/[-_]/.test(String(it.token)))R.oldTokens++;
+if(!it.submitted&&it.expires&&it.expires<now)R.expired++;
+var seen=!!(it.submitted||(it.opened&&+it.opened.last>(+it.created||0)));var st=G.stale(r,it);
+if(st&&!seen)R.stale.push({id:r.i,name:nm(r),dd:r.dd||'',n:st});
+var sms=(r.sms_history||[]).slice(-1)[0];
+if(!st&&sms&&+sms.ts&&now-sms.ts>2*DAY&&!it.submitted&&!(it.opened&&it.opened.n))R.quiet.push({id:r.i,name:nm(r),dd:r.dd||'',days:Math.round((now-sms.ts)/DAY)})});
+recs().forEach(function(r){if(G.upcoming(r))R.upcoming++});
+var s=function(a,b){return String(a.dd).localeCompare(String(b.dd))};R.stale.sort(s);R.quiet.sort(s);return R};
+function sheet(html){var old=document.getElementById('t104s');if(old)old.remove();var bg=document.createElement('div');bg.id='t104s';bg.className='t104-bg';
+bg.innerHTML='<div class="t104-sh" role="dialog" aria-modal="true" aria-label="'+E(L('Links de clientes','Customer links'))+'">'+html+'</div>';
+bg.addEventListener('click',function(e){if(e.target===bg)bg.remove()});document.body.appendChild(bg);var b=bg.querySelector('button');if(b){try{b.focus({preventScroll:true})}catch(e){}}}
+try{document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var x=document.getElementById('t104s');if(x){e.stopPropagation();x.remove()}},true)}catch(e){}
+G.close=function(){var x=document.getElementById('t104s');if(x)x.remove()};
+G.open=function(id){G.close();try{closeOv()}catch(e){}setTimeout(function(){try{openDet(id)}catch(e){}},80)};
+function rows(a,txt){return '<ul class="t104-l">'+a.map(function(x){return '<li><button type="button" onclick="dt104.open('+idArg(x.id)+')"><b>'+E(x.name)+'</b><span>'+E(txt(x))+'</span><i aria-hidden="true">\u203A</i></button></li>'}).join('')+'</ul>'}
+function shortDay(dd){try{var d=parseDate(dd);return d&&!isNaN(d)?d.toLocaleDateString(typeof APP_LANG!=='undefined'&&APP_LANG==='es'?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric'}):L('sin fecha','no date')}catch(e){return ''}}
+G.health=function(){var R=G.scan(),h='';
+h+='<div class="t104-h"><h3>'+E(L('Links de clientes','Customer links'))+'</h3><button type="button" class="t104-x" onclick="dt104.close()" aria-label="'+E(L('Cerrar','Close'))+'">\u2715</button></div>';
+h+='<p class="t104-p">'+E(L('Cada entrega tiene un solo link y vive hasta despu\u00E9s de la entrega. Aqu\u00ED salen los clientes que quiz\u00E1 tienen en su tel\u00E9fono un link que ya no abre.','Each delivery has one link, and it lives until after the delivery. Listed here: customers who may have a link on their phone that no longer opens.'))+'</p>';
+h+='<div class="t104-k">'+E(L('Un texto anterior lleva un link que ya no abre','An earlier text carries a link that no longer opens'))+' \u00B7 '+R.stale.length+'</div>';
+h+=R.stale.length?rows(R.stale,function(x){return shortDay(x.dd)+' \u00B7 '+x.n+' '+L(x.n===1?'texto anterior':'textos anteriores',x.n===1?'earlier text':'earlier texts')+' \u00B7 '+L('m\u00E1ndale el link otra vez','send the link again')}):'<p class="t104-e">'+E(L('Ninguno.','None.'))+'</p>';
+h+='<div class="t104-k">'+E(L('Texto hace 2 d\u00EDas o m\u00E1s, y no lo ha abierto','Texted 2 or more days ago, not opened yet'))+' \u00B7 '+R.quiet.length+'</div>';
+h+=R.quiet.length?rows(R.quiet.slice(0,25),function(x){return shortDay(x.dd)+' \u00B7 '+L('texto hace ','texted ')+x.days+L(' d\u00EDas',' days ago')}):'<p class="t104-e">'+E(L('Ninguno.','None.'))+'</p>';
+h+='<div class="t104-k">'+E(L('N\u00FAmeros','Numbers'))+'</div><table class="t104-t"><tbody>'+
+[[L('Entregas por venir','Deliveries to come'),R.upcoming],[L('\u2026con link','\u2026with a link'),R.upLinks],[L('\u2026con el link vencido (se reviven solos)','\u2026whose link had expired (revived by itself)'),R.expired],[L('\u2026con link del formato viejo','\u2026with an old-format link'),R.oldTokens],
+[L('Links en total','Links in all'),R.links],[L('Formularios recibidos','Forms received'),R.submitted],[L('Links abiertos por el cliente (desde nov.)','Links the customer opened (since Nov.)'),R.opened],[L('Formularios vueltos a pedir','Forms asked for again'),R.reopened],[L('Formularios de tickets que ya no existen, sin revisar','Forms of tickets that no longer exist, never seen'),R.orphanUnseen],[L('Vencimientos alargados en esta sesi\u00F3n','Expiry dates extended in this session'),G.kept]]
+.map(function(x){return '<tr><td>'+E(x[0])+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</tbody></table>';
+sheet(h);return R};
+/* on the ticket's link row */
+G.rowNote=function(id){var r=find(id),it=node(id);if(!G.on()||!r||!it)return '';var n=G.stale(r,it);if(!n)return '';
+var seen=!!(it.submitted||(it.opened&&+it.opened.last>(+it.created||0)));if(seen)return '';
+return '<div class="t104-w" role="note">\u26A0 '+E(n===1?L('El link del texto anterior ya no abre: se hizo uno nuevo despu\u00E9s. M\u00E1ndaselo otra vez.','The link in the earlier text no longer opens: a new one was made after it. Send it again.'):L('El link de los '+n+' textos anteriores ya no abre: se hizo uno nuevo despu\u00E9s. M\u00E1ndaselo otra vez.','The link in the '+n+' earlier texts no longer opens: a new one was made after them. Send it again.'))+'</div>'};
+try{var LK=Z&&Z.link;if(LK&&typeof LK.rowHtml==='function'){var _rh=LK.rowHtml;LK.rowHtml=function(id){var h=_rh.apply(this,arguments);try{var w=G.rowNote(id);if(w){var at=h.lastIndexOf('</div>');if(at>0)h=h.slice(0,at)+w+h.slice(at)}}catch(e){}return h}}}catch(e){}
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 switch \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+G.set=function(on){lset('dt104_off',on?null:'1');document.documentElement.classList.toggle('dt104-off',!G.on())};
+document.documentElement.classList.toggle('dt104-off',!G.on());
+var _og=window.openGlassSettings;
+if(typeof _og==='function')window.openGlassSettings=function(){var r=_og.apply(this,arguments);try{
+var md=document.getElementById('md');if(G.on()&&office()&&md&&typeof _setRow==='function'&&!md.querySelector('#dt104row')){var t=document.createElement('div');
+t.innerHTML=_setRow('&#128279;','#134A63',L('Links de clientes','Customer links'),L('Qui\u00E9n puede tener un link que ya no abre, y los n\u00FAmeros','Who may hold a link that no longer opens, and the numbers'),'dt104.health()');
+var row=t.firstElementChild;if(row){row.id='dt104row';var a=md.querySelector('#dt103row')||md.querySelector('#dt102row')||md.querySelector('#dt101row');
+if(a&&a.parentNode)a.parentNode.insertBefore(row,a.nextSibling);else{var g=md.querySelector('.set-grp');if(g)g.appendChild(row)}}}
+}catch(e){console.warn('[dt104] settings row',e)}return r};
+console.log('%c[BUILD 104] dt104 ready'+(G.on()?'':' (off on this device)'),'color:#fff;background:#134A63;padding:2px 6px;border-radius:3px');
+}catch(e){console.error('[dt104] failed to start \u2014 the app stays as build 103',e)}})();
+</script>
+<!-- ════════ /BUILD 104 ════════ -->
 
 </body></html>

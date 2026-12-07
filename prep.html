@@ -94,11 +94,49 @@ input[type=checkbox],input[type=radio]{accent-color:var(--aspen-orange)}
 </style>
 </head>
 <body>
+<!-- ════════ BUILD 104 · a damaged link is repaired before the page reads it ════════ -->
+<script id="p104pre">
+/* Runs before the page's own script. If the link arrived damaged in a way that can be undone (&amp; for &, the # written as %23,
+   the number and code after a ? instead of a #, a dot or bracket stuck to the end, spaces), the address bar is corrected in place,
+   with no reload, and the page then reads a clean link. A link the page already reads correctly is not touched.  Off: &p104=0 */
+(function(){try{
+if(/[?&#]p104=0(?:&|$)/.test(String(location.href)))return;
+function own(str){var o={};String(str||'').replace(/^[#?]/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i>0){try{o[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1))}catch(e){}}});return o}
+var h=own(location.hash),q=own(location.search),id0=h.intake||q.intake||h.i||q.i||'',t0=h.t||q.t||'';
+var raw=String(location.href),cut=raw.search(/[?#]/);if(cut<0){var enc=raw.search(/%23|%3F/i);if(enc<0)return;cut=enc}
+var tail=raw.slice(cut);for(var n=0;n<2&&/%(?:23|3D|26|3F)/i.test(tail);n++){try{tail=decodeURIComponent(tail)}catch(e){break}}
+tail=tail.replace(/&amp;/gi,'&').replace(/[\s​]+/g,'');
+var mi=/[#?&](?:i|intake)=([0-9]{6,20})(?![0-9])/.exec(tail),mt=/[#?&]t=([0-9A-Za-z_-]{8,80})/.exec(tail);
+if(!mi||!mt)return;
+if(String(id0)===mi[1]&&String(t0)===mt[1]&&!location.search)return;      /* already a good link */
+var extra='';tail.replace(/^[#?]/,'').split(/[&#?]/).forEach(function(p){var i=p.indexOf('=');if(i<1)return;var k=p.slice(0,i);if(k==='i'||k==='intake'||k==='t')return;if(/^[A-Za-z0-9_]{1,12}$/.test(k)&&/^[A-Za-z0-9_.-]{0,24}$/.test(p.slice(i+1)))extra+='&'+p});
+var path=String(location.pathname).replace(/%23.*$/i,'');
+window.P104_FIXED={from:raw.slice(cut,cut+12)};
+history.replaceState(null,'',path+'#i='+mi[1]+'&t='+mt[1]+extra);
+}catch(e){}})();
+/* The first load of the form: 12 s for an answer, three tries, before the page gives up. It has to be in place before the page's
+   own script asks for the form, which is why it lives up here. Only the request that fetches the form is touched. */
+(function(){try{
+if(/[?&#]p104=0(?:&|$)/.test(String(location.href)))return;
+var P=window.P104={cfg:{timeout:12000,tries:3,wait:[900,2200]},tries:0,last:null};
+var _fetch=window.fetch;if(typeof _fetch!=='function')return;
+function isGet(u,o){try{return typeof PORTAL_GET_FN==='string'&&String(u).indexOf(PORTAL_GET_FN)===0&&(!o||!o.method||String(o.method).toUpperCase()==='GET')}catch(e){return false}}
+function trying(){try{var host=document.getElementById('intakePortalRoot');if(!host)return;var all=host.querySelectorAll('div');for(var i=0;i<all.length;i++){var d=all[i];if(!d.children.length&&/^Loading/.test(d.textContent||'')){d.textContent='Weak signal. Still trying\u2026';d.setAttribute('role','status');break}}}catch(e){}}
+function once(u,o){return new Promise(function(resolve,reject){var done=false,ctl=null,opt={};for(var k in (o||{}))opt[k]=o[k];
+if(typeof AbortController!=='undefined'&&!opt.signal){ctl=new AbortController();opt.signal=ctl.signal}
+var tm=setTimeout(function(){if(done)return;done=true;try{ctl&&ctl.abort()}catch(e){}reject(new Error('timeout'))},P.cfg.timeout);
+_fetch.call(window,u,opt).then(function(r){if(done)return;done=true;clearTimeout(tm);resolve(r)},function(e){if(done)return;done=true;clearTimeout(tm);reject(e)})})}
+window.fetch=function(u,o){if(!isGet(u,o))return _fetch.apply(window,arguments);
+var n=0;return new Promise(function(resolve,reject){(function go(){n++;P.tries=n;
+once(u,o).then(resolve,function(e){P.last=String(e&&e.message||e);if(n>=P.cfg.tries){reject(e);return}trying();setTimeout(go,P.cfg.wait[n-1]||2200)})})()})};
+}catch(e){}})();
+</script>
+<!-- ════════ /BUILD 104 (pre) ════════ -->
 <div id="bootMsg"><div class="sp"></div><div>Loading your delivery details&hellip;</div></div>
 
 <!-- Sin SDK de Firebase, a proposito. Ver la nota de la cabecera. -->
 <script>
-var PORTAL_BUILD='103-live';
+var PORTAL_BUILD='104-live';
 console.log('%c[PORTAL] Aspen Delivery Prep build '+PORTAL_BUILD,'color:#fff;background:#e67e2e;padding:2px 6px;border-radius:3px');
 
 var PORTAL_GET_FN  ="https://us-central1-aspen-delivery-tracker.cloudfunctions.net/portalGet";
@@ -1226,5 +1264,51 @@ console.log('[PORTAL] build 101 additions ready');
 }catch(e){console.error('[P101] failed to start — the page keeps working as build 100',e)}})();
 </script>
 <!-- ════════ /BUILD 101 PORTAL ════════ -->
+<!-- ════════ BUILD 104 · THE LINK OPENS, OR THE PAGE SAYS WHAT TO DO ════════ -->
+<!-- The pages for a link that does not work, has expired or is incomplete say what to do and have a button to call (the retries of
+     the first load are in the block at the top of the page). Delete this block, or add &p104=0 to the link,
+     and the page is the build 103 page. -->
+<style id="p104Style">
+.p104-b{margin-top:14px;font-size:15px;line-height:1.5;color:var(--ink-mid,#5d5449);text-align:left}
+.p104-b b{color:var(--ink,#1a1410)}
+.p104-call{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:18px;border-radius:12px;background:#C2521C;color:#fff;font-size:17px;font-weight:700;text-decoration:none}
+.p104-call:focus-visible{outline:3px solid #134A63;outline-offset:2px}
+.p104-ext{margin-top:8px;font-size:13.5px;color:var(--ink-mid,#5d5449)}
+</style>
+<script id="p104">
+(function(){try{
+if(/[?&#]p104=0(?:&|$)/.test(String(location.href))){console.log('[PORTAL] build 104 off for this link');return}
+var P=window.P104=window.P104||{};
+var TEL='+13147765050',TELTXT='(314) 776-5050';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* 2 · the pages that used to be dead ends */
+function call(){return '<a class="p104-call" href="tel:'+TEL+'">Call '+TELTXT+'</a><div class="p104-ext">Aspen Spas Service · extension 2</div>'}
+var COPY={
+'Link not valid':['This link does not work any more','<b>We may have sent you a newer one.</b> Please open the link in our most recent text or e-mail.<br><br>If that one does not open either, call us and we will send you a new link right away.'],
+'This link has expired':['This link has expired','Call us and we will send you a new link right away. It takes a minute.'],
+'This link is incomplete':['This link is incomplete','<b>Part of the link is missing.</b> Please go back to our text message and tap the link again, all the way to its end.<br><br>If it still does not open, call us and we will send it again.']};
+function card(h){var tail='</div></div></div>';return h.slice(-tail.length)===tail?h.length-tail.length:-1}   /* inside the card, after whatever is already in it */
+var _msg=window._portalMsg;
+if(typeof _msg==='function')window._portalMsg=function(t,s){var key=t;
+try{if(t==='Link not valid'&&/exact link|complete|whole link/i.test(String(s||'')))key='This link is incomplete'}catch(e){}
+var c=COPY[key],h=_msg.call(this,c?c[0]:t,c?'':s);
+try{var at=card(h);if(at<0)return h;
+if(c)h=h.slice(0,at)+'<div class="p104-b">'+c[1]+'</div>'+call()+h.slice(at);
+else if(t==='We could not open your form'||t==='Could not send')h=h.slice(0,at)+call()+h.slice(at)}catch(e){}
+return h};
+
+/* a message that was already on the screen before this block arrived gets the same treatment */
+try{var host0=document.getElementById('intakePortalRoot');if(host0&&!host0.querySelector('.p104-call')&&!host0.querySelector('.p-card')){var tx=host0.textContent||'';
+var k0=/This link has expired/.test(tx)?'This link has expired':/Link not valid/.test(tx)?'Link not valid':/We could not open your form/.test(tx)?'We could not open your form':'';
+if(k0)host0.innerHTML=window._portalMsg(k0,k0==='We could not open your form'?'Check your signal and reload the page. If it keeps happening, call Aspen Spas.':'')}}catch(e){}
+/* 3 · the page had already said "link not valid" before this block arrived (the link has no number or no code) */
+try{if(!document.getElementById('intakePortalRoot')&&!window._PID){var kids=document.body.children,box=null;
+for(var i=0;i<kids.length;i++){if(kids[i].tagName==='DIV'&&!kids[i].id&&/Link not valid/.test(kids[i].textContent||'')){box=kids[i];break}}
+if(box)box.innerHTML=window._portalMsg('This link is incomplete','')}}catch(e){}
+console.log('[PORTAL] build 104: first load with retries, clearer dead ends'+(window.P104_FIXED?' · the link was repaired':''));
+}catch(e){console.error('[PORTAL] build 104 failed to start — the page stays as build 103',e)}})();
+</script>
+<!-- ════════ /BUILD 104 ════════ -->
 </body>
 </html>
