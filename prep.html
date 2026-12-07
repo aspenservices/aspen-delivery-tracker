@@ -98,7 +98,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--aspen-orange)}
 
 <!-- Sin SDK de Firebase, a proposito. Ver la nota de la cabecera. -->
 <script>
-var PORTAL_BUILD='95-live';
+var PORTAL_BUILD='103-live';
 console.log('%c[PORTAL] Aspen Delivery Prep build '+PORTAL_BUILD,'color:#fff;background:#e67e2e;padding:2px 6px;border-radius:3px');
 
 var PORTAL_GET_FN  ="https://us-central1-aspen-delivery-tracker.cloudfunctions.net/portalGet";
@@ -1017,5 +1017,214 @@ console.log('[PORTAL] build 92 additions ready');
 }catch(e){console.error('[P92] failed to start — the page keeps working as in build 91',e)}})();
 </script>
 <!-- ════════ /BUILD 92 PORTAL ════════ -->
+<!-- ════════ BUILD 101 PORTAL ════════ -->
+<!-- The page leads with the delivery, and the customer can confirm the day or ask for another one.
+     Same two server functions, same bodies. Delete this block (or open the link with &p101=0 at the end) to go back to the build-100 page. -->
+<style id="p101css">
+/* BUILD 101 · customer page (light only, like the rest of the page) */
+.p101-hero{background:var(--surface,#fff);border:1px solid var(--border-soft,#e8dfd2);border-radius:18px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(26,20,16,.06)}
+.p101-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.p101-top .ey,.p101-ask .ey{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#9a4a12}
+.p101-badge{font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 11px;background:#f1ede6;color:#3a2f27;white-space:nowrap}
+.p101-badge.ok{background:#e1f3e7;color:#14532d}
+.p101-badge.ask{background:#fdebd3;color:#7a3d08}
+.p101-badge.go{background:#dcecf5;color:#134a63}
+.p101-hero .hi{font-size:15px;line-height:1.35;color:var(--ink-slate,#4a4039)}
+.p101-hero .when{font-size:24px;font-weight:800;line-height:1.15;color:var(--ink-strong,#1a1410);margin-top:2px}
+.p101-hero .part{font-size:15px;font-weight:700;color:var(--ink-strong,#1a1410);margin-top:3px}
+.p101-hero .sub{font-size:13.5px;line-height:1.45;color:var(--ink-slate,#4a4039);margin-top:6px}
+.p101-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 2px;padding:0}
+.p101-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;line-height:1.2;font-weight:700;color:#6b5f55;text-align:center}
+.p101-steps li i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #cfc5b8;background:var(--surface,#fff);font-style:normal;font-size:12px;color:#fff}
+.p101-steps li.done{color:var(--ink-strong,#1a1410)}
+.p101-steps li.done i{background:#1f7a4d;border-color:#1f7a4d}
+.p101-steps li.next i{border-color:#c2621c}
+.p101-steps li:not(:first-child)::before{content:"";position:absolute;top:10px;right:50%;width:100%;height:2px;background:#d9d0c3}
+.p101-steps li.done:not(:first-child)::before{background:#1f7a4d}
+.p101-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.p101-cal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink-slate,#4a4039)}
+.p101-cal span{flex:1 0 100%}
+.p101-cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #b9ab9b;background:var(--surface,#fff);color:var(--ink-strong,#1a1410);font-weight:700;text-decoration:none}
+.p101-got{margin-top:12px;font-size:13px;font-weight:600;color:#14532d}
+.p101-ask{background:#fff8ee;border:2px solid #e67e2e;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.p101-ask:focus{outline:none}
+.p101-ask .q{font-size:17px;line-height:1.35;color:var(--ink-strong,#1a1410);margin-top:2px}
+.p101-ask .btns{display:grid;gap:8px;margin-top:12px}
+.p101-ask button{font-family:inherit;cursor:pointer}
+.p101-ask .yes{min-height:50px;border:0;border-radius:12px;background:#1f7a4d;color:#fff;font-size:16px;font-weight:800}
+.p101-ask .yes[disabled]{opacity:.7}
+.p101-ask .no{min-height:48px;border:1.5px solid #8a7b6c;border-radius:12px;background:transparent;color:var(--ink-strong,#1a1410);font-size:15px;font-weight:700}
+.p101-ask.ok{background:#e9f6ee;border-color:#a7d9bb}
+.p101-ask.ok .q{font-size:16px;font-weight:700;color:#14532d}
+.p101-ask .lnk{min-height:44px;padding:8px 0 0;border:0;background:none;color:var(--ink-strong,#1a1410);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.p101-ask .alt{margin-top:12px;font-size:14.5px;line-height:1.5;color:var(--ink-strong,#1a1410)}
+.p101-ask .alt-s{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink-mid,#5a4d42)}
+.p101-ask .msg{margin-top:10px;font-size:14px;line-height:1.45;font-weight:600;color:#8a1c12}
+.p101-ask .p86-pick{margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid #edd9bd;border-radius:0;background:transparent;box-shadow:none}
+.p101-ask button:focus-visible,.p101-cal a:focus-visible{outline:3px solid #134a63;outline-offset:2px}
+</style>
+<script id="p101js">
+/* ═══════════════════════════════════════════════════════════════════════
+   BUILD 101 · the customer page (prep.html)
+   1 · once the form is in, the page leads with the delivery: greeting, day, morning or afternoon, where it
+       stands (four steps), add to calendar. It replaces the "Your delivery" card and the green banners that
+       said the same; every other card stays
+   2 · "Is Friday, December 11 good for your delivery?"  Yes → the same message the page already sends when a
+       customer picks a day (portalSubmit kind:"datePref"), with the scheduled day. The office app lists that
+       day first in pinfo.slots; the server only takes a day that is listed, so nothing changes on the server
+   3 · "I need a different day" → the build-86 list of open days when the office offers them, the phone
+       number when it does not. A day picked there is always sent on its own ("Send my choice")
+   A page whose office app does not list the scheduled day behaves exactly like build 100 (plus the header).
+   Off: delete this block, or add &p101=0 to the link.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function(){try{
+if(/[#&?]p101=0(&|$)/.test(String(location.hash||'')+'&'+String(location.search||''))){console.log('[P101] off by link');return}
+var P101=window.P101={alt:false,busy:false,msg:'',_page:false};
+var P86=window.P86||null;
+var esc=function(s){return typeof _iesc==='function'?_iesc(s):String(s==null?'':s)};
+var TEL='<a href="tel:3147765050">(314) 776-5050</a>';
+function dkey(dd){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(dd||''));return m?m[0]:''}
+function toDate(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))}
+function nice(k){try{return toDate(k).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}catch(e){return k}}
+function stamp(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
+
+/* ---------- what the page knows ---------- */
+P101.day=function(it){var p=(it&&it.pinfo)||{},dd=p.dd||(it&&it.date)||'',k=dkey(dd);if(!k)return null;
+var s=String(p.slot||'').toUpperCase(),low=String(dd).toLowerCase();
+var slot=s==='AM'?'am':s==='PM'?'pm':s?'any':(/\bam\b/.test(low)?'am':/\bpm\b/.test(low)?'pm':'any');
+var part=slot==='am'?'Morning':slot==='pm'?'Afternoon':(s||/all/.test(low)?'All day':'');
+return {k:k,slot:slot,part:part,date:toDate(k),label:nice(k)}};
+P101.past=function(day){var t=new Date();t.setHours(0,0,0,0);return day.date<t};
+P101.slots=function(it){var p=(it&&it.pinfo)||{};return Array.isArray(p.slots)?p.slots.filter(function(s){return s&&s.k}):[]};
+P101.offered=function(it,day){return !!day&&P101.slots(it).some(function(s){return s.k===day.k})};
+P101.others=function(it,day){return P101.slots(it).filter(function(s){return !day||s.k!==day.k})};
+/* The newest answer. One sent on its own is normally the later one. The exception: a day left selected in the list
+   and sent with the form AFTER an answer had already gone on its own. The server keeps both times but does not give
+   them to the page, so this phone keeps a small note of it (dropped as soon as a new answer goes on its own). */
+function noteKey(){return 'aspen_p101_'+String(window._PID||'')}
+function noteGet(){if(P101._note===undefined){try{P101._note=JSON.parse(localStorage.getItem(noteKey())||'null')}catch(e){P101._note=null}}return P101._note}
+function noteSet(v){P101._note=v||null;try{if(v)localStorage.setItem(noteKey(),JSON.stringify(v));else localStorage.removeItem(noteKey())}catch(e){}}
+P101.pref=function(it){var a=it&&it.datePref,b=it&&it.resp&&it.resp.datePref,n;
+if(a&&a.k&&b&&b.k){n=noteGet();if(n&&n.k===b.k&&n.top===a.k)return b}
+return (a&&a.k)?a:((b&&b.k)?b:null)};
+/* delivered · onway · nodate · confirmed · ask · asked (another day requested) · scheduled (the office app does not ask) */
+P101.state=function(it){var p=(it&&it.pinfo)||{},day=P101.day(it);
+if(p.dl||p.co)return 'delivered';
+if(p.onway&&Date.now()-p.onway<12*36e5)return 'onway';
+if(!day)return 'nodate';
+var pref=P101.pref(it);
+if(pref&&pref.k===day.k)return 'confirmed';
+if(!P101.offered(it,day)||P101.past(day))return 'scheduled';
+/* "asked" only for a day the office still offers: the office app stops offering the day of an answer that is over
+   (for example a "yes" to a day the delivery has since been moved from), and the page then simply asks again */
+return (pref&&P101.others(it,day).some(function(s){return s.k===pref.k}))?'asked':'ask'};
+function asking(it){var s=P101.state(it);return s==='ask'||s==='asked'||s==='confirmed'}
+/* a day selected in the list after the last answer, not sent yet, and different from what the server already has */
+function waiting(it,pk){if(!pk||!pk.k)return false;var day=P101.day(it),a=it&&it.datePref;
+if(!P101.others(it,day).some(function(s){return s.k===pk.k}))return false;
+return !(a&&a.k===pk.k&&String(a.slot||'any')===String(pk.slot||'any'))}
+function pending(it){return !!(P86&&P101.dirty&&waiting(it,P86.pick))}
+/* the same, for a pick kept in the draft of this phone (build 92) before the page is drawn */
+function draftPick(it){try{var d=JSON.parse(localStorage.getItem('aspen_prep_'+String(window._PID||''))||'null');return !!(d&&waiting(it,d.pick))}catch(e){return false}}
+
+/* ---------- 1 · the top of the page ---------- */
+function icsText(s){return String(s).replace(/([\\;,])/g,'\\$1')}
+function calWords(it,day){var spa=String(it.spa||'spa').split(',')[0].trim()||'spa';
+return {title:'Aspen Spas delivery'+(day.part?' ('+day.part.toLowerCase()+')':''),text:'Your '+spa+' delivery from Aspen Spas.'+(day.part?' '+day.part+' window.':'')+' Questions: (314) 776-5050.'}}
+P101.ics=function(it,day){var end=new Date(day.date.getTime());end.setDate(end.getDate()+1);var w=calWords(it,day);
+var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aspen Spas//Delivery//EN','BEGIN:VEVENT','UID:delivery-'+(typeof _PID!=='undefined'?_PID:'')+'@aspenspas.com','DTSTAMP:'+stamp(new Date())+'T000000Z',
+'DTSTART;VALUE=DATE:'+stamp(day.date),'DTEND;VALUE=DATE:'+stamp(end),'SUMMARY:'+icsText(w.title),'DESCRIPTION:'+icsText(w.text),'END:VEVENT','END:VCALENDAR'];
+return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'))};
+P101.gcal=function(it,day){var end=new Date(day.date.getTime());end.setDate(end.getDate()+1);var w=calWords(it,day);
+return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(w.title)+'&dates='+stamp(day.date)+'/'+stamp(end)+'&details='+encodeURIComponent(w.text)};
+var BADGE={delivered:['ok','Delivered'],onway:['go','On the way'],confirmed:['ok','Confirmed'],ask:['ask','Please confirm'],asked:['ask','Change requested'],scheduled:['','Scheduled'],nodate:['','Getting ready']};
+P101.hero=function(it){var st=P101.state(it),day=P101.day(it),b=BADGE[st];
+var first=it.cust?String(it.cust).split(/[ ,]/)[0]:'',spa=String(it.spa||'').split(',')[0].trim()||'spa';
+var h='<div class="p101-hero s-'+st+'"><div class="p101-top"><span class="ey">Your delivery</span><span class="p101-badge '+b[0]+'">'+b[1]+'</span></div>';
+if(st==='delivered')h+='<div class="hi">'+(first?esc(first)+', your ':'Your ')+esc(spa)+' was delivered</div>'+(day?'<div class="when">'+esc(day.label)+'</div>':'')+'<div class="sub">Thank you for choosing Aspen Spas. Enjoy!</div>';
+else if(!day)h+='<div class="hi">Hi'+(first?' '+esc(first):'')+', we are getting your '+esc(spa)+' delivery ready</div><div class="sub">We will let you know the day as soon as it is set.</div>';
+else h+='<div class="hi">Hi'+(first?' '+esc(first):'')+', your '+esc(spa)+' arrives</div><div class="when">'+esc(day.label)+'</div>'+(day.part?'<div class="part">'+day.part+(day.slot==='am'?' (AM)':day.slot==='pm'?' (PM)':'')+'</div>':'');
+var steps=[['Ordered',true],['Scheduled',!!day],['On the way',st==='onway'||st==='delivered'],['Delivered',st==='delivered']];
+h+='<ol class="p101-steps" aria-label="Where your delivery stands">'+steps.map(function(s,i){var next=!s[1]&&(i===0||steps[i-1][1]);
+return '<li class="'+(s[1]?'done':next?'next':'')+'"><i aria-hidden="true">'+(s[1]?'✓':'')+'</i><span>'+s[0]+(s[1]?'<em class="p101-sr"> (done)</em>':'')+'</span></li>'}).join('')+'</ol>';
+if(day&&st!=='delivered'&&st!=='onway'&&!P101.past(day))h+='<div class="p101-cal"><span>Add to your calendar:</span><a href="'+esc(P101.ics(it,day))+'" download="aspen-spas-delivery.ics">Apple / Outlook</a><a href="'+esc(P101.gcal(it,day))+'" target="_blank" rel="noopener">Google</a></div>';
+if(it.submitted&&it.submittedAt&&st!=='delivered')h+='<div class="p101-got">✓ We received your information on '+esc(new Date(it.submittedAt).toLocaleDateString('en-US',{month:'long',day:'numeric'}))+'.</div>';
+return h+'</div>'};
+
+/* ---------- 2 · confirm the day, or ask for another ---------- */
+var _pick=P86&&typeof P86.pickHtml==='function'?P86.pickHtml:null;
+/* the open days, without the scheduled one; a pick here is sent on its own */
+P101.pickInner=function(it){if(!_pick)return '';var day=P101.day(it),o=P101.others(it,day);if(!o.length)return '';
+var it2=Object.assign({},it,{pinfo:Object.assign({},it.pinfo,{slots:o}),datePref:null,resp:it.resp?Object.assign({},it.resp,{datePref:null}):it.resp});
+return _pick.call(P86,it2,true)};
+P101.altHtml=function(it){if(!P101.alt)return '';var inner=P101.pickInner(it);
+if(inner&&it&&!it.submitted)inner+='<div class="alt-s">Or leave it selected: it goes with the form when you tap <b>Send Information</b>.</div>';
+return inner||'<div class="alt">To change the day, call Aspen Spas at '+TEL+' and ask for <b>Celia (ext. 2)</b>.</div>'};
+P101.askHtml=function(it){var st=P101.state(it),day=P101.day(it);if(!asking(it))return '';
+var when=esc(day.label)+(day.part?' ('+day.part.toLowerCase()+')':''),pref=P101.pref(it);
+var msg=P101.msg?'<div class="msg" role="alert">'+P101.msg+'</div>':'';
+if(st==='confirmed'){if(!P101.offered(it,day)||P101.past(day))return '';
+return '<div class="p101-ask ok" id="p101ask" tabindex="-1"><div class="q">✓ You confirmed '+when+'.</div><button type="button" class="lnk" onclick="P101.other()" aria-expanded="'+P101.alt+'">I need a different day</button>'+P101.altHtml(it)+msg+'</div>'}
+var q=st==='asked'?'You asked for <b>'+esc(nice(pref.k))+'</b>. We will confirm it with you. Until then your delivery stays on <b>'+when+'</b>.':'Is <b>'+when+'</b> good for your delivery?';
+return '<div class="p101-ask" id="p101ask" tabindex="-1"><div class="ey">'+(st==='asked'?'Your request':'Please confirm')+'</div><div class="q">'+q+'</div><div class="btns">'+
+'<button type="button" class="yes" onclick="P101.yes()"'+(P101.busy?' disabled':'')+'>'+(P101.busy?'Sending…':(st==='asked'?'Keep '+esc(day.label)+' instead':'Yes, that works'))+'</button>'+
+'<button type="button" class="no" onclick="P101.other()" aria-expanded="'+P101.alt+'">'+(st==='asked'?'Pick another day':'I need a different day')+'</button></div>'+P101.altHtml(it)+msg+'</div>'};
+P101.repaint=function(focus){try{var st=document.getElementById('pStatus');if(!st||!window._PORTAL||!_PORTAL.it)return;var t=document.createElement('div');t.innerHTML=window._portalStatusHtml(_PORTAL.it);
+if(t.firstChild)st.replaceWith(t.firstChild);if(focus){var a=document.getElementById('p101ask');if(a)a.focus({preventScroll:true})}}catch(e){console.warn('[P101] repaint',e)}};
+P101.yes=function(){var it=window._PORTAL&&_PORTAL.it,day=it&&P101.day(it);if(!day||P101.busy)return;P101.busy=true;P101.msg='';P101.repaint(true);
+/* (a second answer inside 20 seconds is refused by the server: pPost below waits and sends it once more) */
+pPost({kind:'datePref',datePref:{k:day.k,slot:day.slot}},2).then(function(){P101.busy=false;P101.alt=false;it.datePref={k:day.k,slot:day.slot,at:Date.now()};
+try{if(P86)P86.pick.k='';if(window.P92&&typeof P92.save==='function')P92.save()}catch(e){}P101.repaint(true)})
+.catch(function(e){P101.busy=false;
+P101.msg=(e&&e.message==='not_offered')?'That day just changed on our side. Please reload this page, or call us at '+TEL+'.':'We could not send it from here. Please call us at '+TEL+' and tell us that <b>'+esc(day.label)+'</b> works for you.';
+P101.repaint(true)})};
+P101.other=function(){P101.alt=!P101.alt;P101.msg='';P101.repaint(true)};
+
+/* ---------- the page's own functions, with the new top ---------- */
+var _st=window._portalStatusHtml;
+window._portalStatusHtml=function(it){var html=_st.apply(this,arguments);
+try{var t=document.createElement('div');t.innerHTML=html;var box=t.querySelector('#pStatus')||t;
+if(it&&it.submitted){ /* the form page keeps its own greeting and its "Your delivery" card */
+Array.prototype.slice.call(box.children).forEach(function(el){var x=el.textContent||'',head=el.querySelector?el.querySelector('.p-card-h'):null;
+if(el.classList.contains('p-card')){if(head&&/Your delivery\s*$/.test(head.textContent||''))el.remove();return}
+if(el.id||el.className)return;
+if(/Your spa was delivered!/.test(x)||/Your Aspen Spas crew is on the way!/.test(x))el.remove()});
+box.insertAdjacentHTML('afterbegin',P101.hero(it))}
+var ask=P101.askHtml(it);if(ask){var hero=box.querySelector('.p101-hero');if(hero)hero.insertAdjacentHTML('afterend',ask);else box.insertAdjacentHTML('afterbegin',ask)}
+return t.innerHTML}catch(e){console.warn('[P101] status',e);return html}};
+/* build 86 puts its day list at the top of the page; while this page is asking, the list lives inside the question */
+if(P86&&_pick){P86.pickHtml=function(it,after){try{var st=it?P101.state(it):'';
+if(st==='onway'||st==='delivered')return '';                       /* no picking a day once the truck has left */
+if(st==='nodate'||st==='scheduled'){var day=P101.day(it);            /* build 86's own list, never with the scheduled day in it */
+return _pick.call(P86,day?Object.assign({},it,{pinfo:Object.assign({},it.pinfo,{slots:P101.others(it,day)})}):it,after)}
+return P101._page?'':P101.pickInner(it)}catch(e){return _pick.apply(P86,arguments)}}}
+function paged(name,then,before){var o=window[name];if(typeof o!=='function')return;window[name]=function(){var h;try{if(before)before.apply(this,arguments)}catch(e){}P101._page=true;try{h=o.apply(this,arguments)}finally{P101._page=false}return then?then(h):h}}
+paged('_portalFormHtml',null,function(it){if(P101._drafted)return;P101._drafted=true;if(it&&!it.submitted&&asking(it)&&draftPick(it))P101.alt=true});
+paged('_portalSubmittedHtml',function(html){try{var t=document.createElement('div');t.innerHTML=html;var f=t.firstElementChild;
+if(f&&/We received your information/.test(f.textContent||'')&&t.querySelector('.p101-hero'))f.remove();return t.innerHTML}catch(e){return html}});
+var _shell=window._portalShell;
+if(typeof _shell==='function')window._portalShell=function(inner){var h=_shell.apply(this,arguments);try{if(String(inner).indexOf('p101-hero')>=0)h=h.replace('<div class="p-title">Delivery Preparation</div>','<div class="p-title">Your Delivery</div>')}catch(e){}return h};
+/* which picks are new: any tap on a day or a time of day, until an answer goes on its own */
+if(P86){['choose','slot'].forEach(function(fn){var o=P86[fn];if(typeof o==='function')P86[fn]=function(){P101.dirty=true;return o.apply(this,arguments)}})}
+/* "Start over" (build 92) empties the form: the list closes with it */
+try{if(window.P92&&typeof P92.startOver==='function'){var _so=P92.startOver;P92.startOver=function(){P101.alt=false;P101.dirty=false;return _so.apply(this,arguments)}}}catch(e){}
+/* The form. A day selected in the list and not sent yet travels inside it, as it always did (builds 86 to 100).
+   A day already sent on its own is not sent a second time. Any answer repaints the top. */
+var _post=window.pPost;
+window.pPost=function(body,tries){var rode=null;
+try{var it=window._PORTAL&&_PORTAL.it;if(P86&&body&&body.kind==='final'&&it&&asking(it)){
+if(pending(it))rode={k:P86.pick.k,top:(it.datePref&&it.datePref.k)||''};else P86.pick.k=''}}catch(e){}
+var p=_post.apply(this,arguments);
+/* The server takes one answer on its own every 20 seconds. After a quick change of mind ("Yes" and then another day,
+   or the other way round) the page waits and sends it once more by itself, whichever button it came from. */
+try{if(body&&body.kind==='datePref'){var self=this,args=arguments;p=p.catch(function(e){if(!(e&&e.message==='slow_down'))throw e;
+return new Promise(function(r){setTimeout(r,21000)}).then(function(){return _post.apply(self,args)})})}}catch(e){}
+try{if(rode)p.then(function(){P101.dirty=false;noteSet(rode.top?rode:null)},function(){});
+if(body&&body.kind==='datePref')p.then(function(){P101.dirty=false;noteSet(null);setTimeout(function(){P101.alt=false;P101.repaint()},40)},function(){})}catch(e){}
+return p};
+console.log('[PORTAL] build 101 additions ready');
+}catch(e){console.error('[P101] failed to start — the page keeps working as build 100',e)}})();
+</script>
+<!-- ════════ /BUILD 101 PORTAL ════════ -->
 </body>
 </html>
