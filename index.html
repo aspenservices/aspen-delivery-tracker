@@ -2183,8 +2183,8 @@ const db=firebase.database();
 // Every other open client is listening and, on seeing a higher build, force-reloads
 // itself with a cache-busting URL so it pulls the fresh file from GitHub Pages. This
 // guarantees every user is on the newest version without anyone re-uploading anything.
-const APP_BUILD   = 2026120703;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
-const APP_VERSION = 'v2026.12.07 (build 104) — El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
+const APP_BUILD   = 2026121502;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
+const APP_VERSION = 'v2026.12.15 (build 106) — Serial desde el calendario: al leer el calendario, el campo Serial Number toma el serial del título y lo sigue si lo corrigen; nunca pisa uno escrito a mano. Incluye el build 105: Adjuntos completos: «.eml (advanced)» ya no arma el correo sin lo que no cargó sin avisar; las fotos guardadas se leen en un solo sitio, con segundo intento y un motivo claro. Incluye el build 104: El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
 console.log('%c[VERSION] Aspen Delivery Tracker '+APP_VERSION+' — build '+APP_BUILD,'color:#fff;background:#D4772C;padding:2px 8px;border-radius:4px;font-weight:700');
 const dbAppMeta=db.ref('app_meta/build');
 
@@ -22771,5 +22771,274 @@ console.log('%c[BUILD 104] dt104 ready'+(G.on()?'':' (off on this device)'),'col
 }catch(e){console.error('[dt104] failed to start \u2014 the app stays as build 103',e)}})();
 </script>
 <!-- ════════ /BUILD 104 ════════ -->
+
+<!-- ════════ BUILD 105 · ATTACHMENTS THAT ARRIVE COMPLETE ════════ -->
+<!-- ".eml (advanced)" asks before it builds an email without something that failed to load; a stored picture is read in one place (a second try that skips the browser's saved copy, a reason a person can act on). The cause of the "Failed to fetch" report was the photo bucket's missing cross-origin setting, fixed on the bucket. Off on one device: ?dt105=off (localStorage.dt105_off='1'). -->
+<script id="dt105">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 105 \u00B7 ATTACHMENTS THAT ARRIVE COMPLETE
+   Found on Dec 15 2026, reproduced on the live files (plans/2026-12-15-build105-attachments.md):
+   0 "delivery_photo_N.jpg (Failed to fetch)" on the Email button came from OUTSIDE the app: the photo bucket had no
+     cross-origin permission. It was set in Cloud Shell on Dec 15 (measured before and after). Nothing here replaces it.
+   1 ".eml (advanced)" built the email WITHOUT whatever failed to load (pictures, the signed invoice, a document), said
+     "downloaded" and marked the ticket as emailed. Now it lists what is missing and asks, with the same words as
+     "Open in Outlook". Cancel = no file, ticket not marked. OK = the file with what did load, as before.
+   2 A stored picture is read in ONE place, dt105.read: if the read fails it is tried once more, skipping the copy the
+     browser saved (a copy saved by a picture tag carries no permission, so reading it can fail although the storage
+     allows it), and the reason given is one a person can act on instead of "Failed to fetch". Used by the Email window
+     (both buttons), "Sync to Google Drive" and "Save both as one picture". Pictures kept inside the ticket: untouched.
+   No new screen, no new stored data, nothing written.   Off on one device: ?dt105=off (localStorage.dt105_off='1').
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){'use strict';try{
+if(window.dt105&&window.dt105.v===105)return;
+var G=window.dt105={v:105,err:{},eml:{busy:0}};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+G.on=function(){return ls('dt105_off')!=='1'};
+try{var _q=/[?&]dt105=(on|off)\b/.exec(location.search||'');if(_q)lset('dt105_off',_q[1]==='off'?'1':null)}catch(e){}
+G.set=function(on){lset('dt105_off',on?null:'1')};
+
+/* \u2500\u2500 2 \u00B7 one reader for a stored picture \u2500\u2500 */
+function get(u,opt){return fetch(u,opt).then(function(x){if(!x.ok){var e=new Error('http '+x.status);e.http=x.status;throw e}return x.blob()})}
+/* an answer that asking again cannot change: the file is gone or the read is refused */
+function final(e){var h=e&&e.http;return h>=400&&h<500&&h!==408&&h!==429}
+G.why=function(e){var h=e&&e.http;
+if(h===404||h===410)return 'no longer in photo storage ('+h+')';
+if(h===401||h===403)return 'photo storage refused it ('+h+')';
+if(h)return 'photo storage error ('+h+')';
+try{if(navigator.onLine===false)return 'no internet connection'}catch(x){}
+return 'could not be read from photo storage'};
+G.read=function(u){u=String(u||'');
+return get(u).catch(function(e1){if(final(e1))throw e1;return get(u,{cache:'reload'})})
+.then(function(b){delete G.err[u];return b},function(e){var w=G.why(e);G.err[u]=w;console.warn('[dt105] read failed: '+w,e);var x=new Error(w);x.http=e&&e.http;x.cause=e;throw x})};
+function asUrl(blob){return new Promise(function(ok,no){var fr=new FileReader();fr.onload=function(){ok(String(fr.result||''))};fr.onerror=function(){no(new Error('the picture could not be opened'))};fr.readAsDataURL(blob)})}
+function bitmap(b){return typeof createImageBitmap==='function'?createImageBitmap(b):new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=no;im.src=URL.createObjectURL(b)})}
+
+/* the Email window (both buttons) */
+var _p=window.emailPw_photoToBase64;
+if(typeof _p==='function')window.emailPw_photoToBase64=function(src){
+if(!G.on()||!/^https:\/\//.test(String(src||'')))return _p.apply(this,arguments);
+return G.read(src).then(asUrl).then(function(d){return d.split(',')[1]||''})};
+/* Sync to Google Drive */
+var _d=window._photoToDataUri;
+if(typeof _d==='function')window._photoToDataUri=function(p){
+if(!G.on()||typeof p!=='string'||!/^https?:/.test(p))return _d.apply(this,arguments);
+return G.read(p).then(asUrl)};
+/* Save both as one picture (build 102) */
+try{var B=window.dt102&&window.dt102.ba;if(B&&typeof B.load==='function'){var _l=B.load;
+B.load=function(u){if(!G.on())return _l.apply(this,arguments);return G.read(u).then(bitmap)}}}catch(e){console.warn('[dt105] one-picture reader',e)}
+
+/* \u2500\u2500 1 \u00B7 ".eml (advanced)" never leaves a file out without asking \u2500\u2500 */
+/* every attachment by the same rules "Open in Outlook" uses; the app's helpers are looked up when called */
+function one(a){
+if(a.source==='photo')return Promise.resolve(emailPw_photoToBase64(a.data));
+if(a.source==='signed_pdf')return Promise.resolve(a.data||fetchInvoicePdfNode(a.ticketId).then(function(n){return n&&n.signed&&n.signed.data}))
+.then(function(d){if(!d)throw new Error('Signed PDF payload not found');return emailPw_dataUriToBase64(d)});
+if(a.source==='invoice_pdf')return Promise.resolve(a.data||fetchInvoicePdfNode(a.ticketId).then(function(n){return n&&n.data}))
+.then(function(d){if(!d)throw new Error('Invoice PDF payload not found');return emailPw_dataUriToBase64(d)});
+return Promise.resolve(emailPw_fetchAssetBase64(a.name))}
+G.resolve=function(list,step){var ok=[],bad=[],i=0;
+function next(){if(i>=list.length)return {ok:ok,bad:bad};var a=list[i++];if(step)try{step(i,list.length,a)}catch(e){}
+return Promise.resolve().then(function(){return one(a)}).then(function(b){if(!b)throw new Error('Empty file');ok.push({name:a.name,mime:a.mime,base64:b})},
+function(e){console.warn('[dt105] attachment failed:',a.name,e);bad.push(a.name+' ('+(e&&e.message||'could not be loaded')+')')}).then(next)}
+return Promise.resolve().then(next)};
+var _gen=window.emailPwGenerateEml;
+if(typeof _gen==='function')window.emailPwGenerateEml=function(id){
+var el=function(k){return document.getElementById(k)},statusEl=el('emailpw_status'),r=null;
+if(!G.on()||!statusEl||!el('emailpw_to')||!el('emailpw_subject')||!el('emailpw_body'))return _gen.apply(this,arguments);
+try{r=AD().find(function(x){return sameId(x.i,id)})}catch(e){}
+if(!r)return _gen.apply(this,arguments);
+var to=(el('emailpw_to').value||'').trim(),subject=(el('emailpw_subject').value||'').trim(),body=el('emailpw_body').value||'';
+var say=function(h,c){var s=el('emailpw_status');if(s){s.style.color=c||'#6b7280';s.innerHTML=h}};
+if(!to||!subject){say('&#9888; Fill in To and Subject first.','var(--st-danger)');return Promise.resolve()}
+if(G.eml.busy&&Date.now()-G.eml.busy<120000)return Promise.resolve();   /* a second press while the first one is still loading */
+G.eml.busy=Date.now();
+var done=function(v){G.eml.busy=0;return v};
+return G.resolve(emailPw_buildAttachmentList(r),function(n,of){say('&#8987; Building .eml &mdash; loading '+n+'/'+of+'...')}).then(function(res){
+G.eml.last={id:id,ok:res.ok.map(function(a){return a.name}),bad:res.bad.slice()};
+if(res.bad.length){var list='&#9888; '+res.bad.length+' attachment(s) failed:<br>&middot; '+res.bad.map(escHtml).join('<br>&middot; ');say(list,'var(--st-danger)');
+if(!window.confirm('Some attachments could not be loaded:\n\n'+res.bad.join('\n')+'\n\nContinue anyway?')){
+say(list+'<br><strong>Nothing was downloaded and the ticket was not marked as emailed.</strong>','var(--st-danger)');return}}
+var eml=emailPw_buildEml(to,subject,body,res.ok);
+var safeName=String(r.n||'customer').replace(/[^a-z0-9]+/gi,'_').substring(0,40);
+var filename='AspenSpas_PW_'+safeName+'_'+(new Date().toISOString().substring(0,10))+'.eml';
+emailPw_downloadBlob(eml,filename,'message/rfc822');
+emailPw_setEpTrue(id);
+say('&#10003; .eml downloaded as <strong>'+escHtml(filename)+'</strong>. NOTE: only opens as a draft in classic Outlook for Windows.'+
+(res.bad.length?'<br>Built without: '+res.bad.map(function(b){return escHtml(b.replace(/ \(.*$/,''))}).join(', ')+'.':''),'var(--st-success)')
+}).then(done,function(e){done();console.error('[dt105] .eml',e);say('&#9888; The .eml could not be built: '+escHtml(String(e&&e.message||e))+'. Nothing was downloaded.','var(--st-danger)')})};
+
+console.log('%c[BUILD 105] dt105 ready'+(G.on()?'':' (off on this device)'),'color:#fff;background:#134A63;padding:2px 6px;border-radius:3px');
+}catch(e){console.error('[dt105] failed to start \u2014 the app stays as build 104',e)}})();
+</script>
+<!-- ════════ /BUILD 105 ════════ -->
+
+<!-- ════════ BUILD 106 · THE SERIAL NUMBER FROM THE CALENDAR TITLE ════════ -->
+<!-- When the calendar is read, an empty Serial Number takes the serial written in the event title and follows it if the title is corrected; a serial a person typed is never touched; the link between event and ticket is still the event id. Office devices only; nothing is sent to the calendar. Off on one device: ?dt106=off (localStorage.dt106_off='1'). -->
+<script id="dt106">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 106 \u00B7 THE SERIAL NUMBER FROM THE CALENDAR TITLE
+   Asked on Dec 15 2026 (plans/2026-12-15-build106-serial-from-calendar.md): when the app reads the calendar, put the
+   spa's serial number in the ticket. Only the serial; the address stays manual.
+
+   This changes, for ONE field, the rule written in processGcalEvent in May 2026 ("the title is never parsed for name /
+   SN / city; sync never touches them"). What that rule protects stays as it was: the link between an event and its
+   ticket is the event id and nothing else, and no field a person filled in is ever changed here.
+
+   How: the serial read from the title goes into `sn`, and `sn_cal` remembers that the calendar gave it.
+   \u00B7 While sn === sn_cal nobody has touched it: it is a mirror of the title. On an open ticket it follows a correction of
+     the title and is taken back when the title no longer carries one serial.
+   \u00B7 Once a person types another SN it is theirs: nothing here touches it again (the app's own checks apply, as before).
+   \u00B7 A person who clears it keeps it empty. A delivered, complete or on-hold ticket is left as it is.
+
+   The app has three places that compare a ticket's SN with the title's serial and BREAK the link when they differ. They
+   exist for SNs a person entered. A mirror must never trip them, so:
+   \u00B7 before the per-event comparison (both sync paths call gcalDeliveryDD first) the mirror of that event's ticket is
+     brought in line with the event's title, in memory;
+   \u00B7 during gcalRepairCrossLinks (a plain synchronous scan) mirrors are set aside and put back right after.
+   Everything that reaches the server goes through ONE transaction per ticket that re-checks, on the server's copy, that
+   the SN is still the calendar's (or still empty), that the title is the one it was read from, and that nobody delivered,
+   completed, held or deleted the ticket meanwhile. A device looking at an older copy therefore cannot write over a
+   person's SN. The History line travels in the same transaction. Nothing shows on this device until the server agreed.
+   It runs after every sync and audit (autoDedupByGcalId is their last step). Office devices only.
+   A device on an older build knows nothing of all this and would treat a calendar-given serial as a typed one, so no new
+   serial is given while the app's own presence list shows such a device online (dt106.wait names it).
+   Nothing is sent to the calendar.
+   Off on one device: ?dt106=off (localStorage.dt106_off='1'). Off means this device writes nothing; it still does not
+   break the link of a serial the calendar already gave, because other devices keep giving them.
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){'use strict';try{
+var W=(typeof window!=='undefined')?window:{};
+if(W.dt106&&W.dt106.v===106)return;
+var G=W.dt106={v:106,MIN:2026121502,n:{filled:0,followed:0,taken:0,passes:0,left:0,held:0},last:[],todo:{},busy:{},wait:null};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+G.on=function(){return ls('dt106_off')!=='1'};
+try{var _q=/[?&]dt106=(on|off)\b/.exec((typeof location!=='undefined'&&location&&location.search)||'');if(_q)lset('dt106_off',_q[1]==='off'?'1':null)}catch(e){}
+G.set=function(on){lset('dt106_off',on?null:'1')};
+function office(){try{return !!(currentUser&&(currentUser.role==='admin'||currentUser.role==='organizer'))}catch(e){return false}}
+function norm(v){return String(v==null?'':v).replace(/\.0$/,'').trim()}
+function gone(r){try{return !!(!r||r._deleted||(typeof isTicketDeleted==='function'&&isTicketDeleted(r.i)))}catch(e){return false}}
+function who(){try{return (currentUser&&currentUser.name)||'system'}catch(e){return 'system'}}
+/* the History list as the server holds it (an array, or the keyed object the database returns when it has gaps) */
+function hist(a){if(Array.isArray(a))return a.filter(function(x){return x!=null});
+if(a&&typeof a==='object')return Object.keys(a).sort(function(x,y){return x-y}).map(function(k){return a[k]}).filter(function(x){return x!=null});return []}
+function log(k,id,a,b){G.last.push({k:k,id:id,from:a,to:b,at:Date.now()});if(G.last.length>60)G.last.shift()}
+/* the ticket as this device holds it, only if the calendar made it or it lives with those (ADDED); others are never touched */
+function rec(id){try{for(var i=0;i<ADDED.length;i++)if(ADDED[i]&&sameId(ADDED[i].i,id))return ADDED[i]}catch(e){}return null}
+
+/* what counts as a serial: the app's own reading of the title (the single number that is not a 6xxxx ZIP), and only if it
+   is five digits starting 1-3. Serials are 2xxxx-3xxxx today; ZIP codes of nearby states start 4-7. Revisit near 40000. */
+G.SHAPE=/^[1-3]\d{4}$/;
+G.read=function(title){var p=null;try{p=parseGcalTitle(title||'')}catch(e){}
+var a=(p&&p.serial)?String(p.serial):null;return {app:a,serial:(a&&G.SHAPE.test(a))?a:null}};
+/* the SN on this copy is still the one the calendar gave */
+function mine(r){var c=norm(r&&r.sn);return !!c&&c===norm(r.sn_cal)}
+
+/* \u2500\u2500 in memory, before the app compares \u2500\u2500 */
+/* per event: the ticket the app is about to check (the mapped one, else the one that names this event) */
+G.pre=function(ev){if(!ev||ev.id==null||ev.status==='cancelled')return false;var done=false;
+var t=G.read(ev.summary);if(!t.app)return false;                     /* no single number in the title: the app compares nothing */
+var ids=[];try{var m=(typeof gcalMap!=='undefined'&&gcalMap)?gcalMap[ev.id]:null;if(m!=null)ids.push(m)}catch(e){}
+try{for(var i=0;i<ADDED.length;i++){var x=ADDED[i];if(x&&x.gcalId&&String(x.gcalId)===String(ev.id))ids.push(x.i)}}catch(e){}
+ids.forEach(function(id){var r=rec(id);if(!r||!mine(r)||norm(r.sn)===t.app)return;
+if(r.gcalId&&String(r.gcalId)!==String(ev.id))return;               /* the app releases this pairing itself and does not compare */
+var nx=t.serial||'';r.sn=nx;r.sn_cal=nx;G.todo[String(r.i)]=1;done=true});
+return done};
+/* the whole-list scan: mirrors are not a person's entry, so they are set aside while it runs and put back untouched */
+G.aside=function(){var kept=[];
+try{for(var i=0;i<ADDED.length;i++){var r=ADDED[i];if(r&&mine(r)){kept.push([r,r.sn]);r.sn=''}}}catch(e){}return kept};
+G.back=function(kept){try{(kept||[]).forEach(function(k){if(k[0].sn==='')k[0].sn=k[1]})}catch(e){}};
+
+/* \u2500\u2500 on the server: one transaction per ticket \u2500\u2500 */
+function tx(id,decide,say){
+if(typeof dbAdded==='undefined'||!dbAdded||typeof dbAdded.child!=='function')return Promise.resolve(null);
+if(typeof _addedNodeMigrated!=='undefined'&&!_addedNodeMigrated)return Promise.resolve(null);
+var key=String(id);if(G.busy[key])return Promise.resolve(null);          /* one question per ticket at a time */
+var r0=rec(id),l0=r0?[norm(r0.sn),norm(r0.sn_cal)]:null,was=null,now=null,p;
+function done(){delete G.busy[key]}
+G.busy[key]=1;
+try{p=dbAdded.child(key).transaction(function(cur){
+if(cur===null||cur===undefined)return cur;                          /* not there (or not loaded yet): nothing to decide; never create it */
+if(typeof cur!=='object'||cur._deleted)return;
+var nx=decide(cur);if(nx===undefined)return;                        /* leave it */
+was=norm(cur.sn);now=nx||'';cur.sn=nx||null;cur.sn_cal=nx||null;
+var list=hist(cur.activity);list.push({ts:Date.now(),user:who(),action:String(say(was,now)).slice(0,140)});
+if(list.length>60)list=list.slice(list.length-60);cur.activity=list;
+return cur},undefined,false)}catch(e){done();console.warn('[dt106] write',e);return Promise.resolve(null)}
+return Promise.resolve(p).then(function(res){done();
+var srv=(res&&res.snapshot&&typeof res.snapshot.val==='function')?res.snapshot.val():null,ok=!!(res&&res.committed&&srv&&typeof srv==='object');
+var r=rec(id);                                                      /* this device now holds what the server holds, unless it changed here meanwhile */
+if(r&&srv&&typeof srv==='object'&&l0&&norm(r.sn)===l0[0]&&norm(r.sn_cal)===l0[1]){
+r.sn=(srv.sn===undefined?null:srv.sn);r.sn_cal=(srv.sn_cal===undefined?null:srv.sn_cal);if(ok&&srv.activity)r.activity=hist(srv.activity)}
+return ok?{was:was,now:now}:null},function(e){done();console.warn('[dt106] write',e);return null})}
+function live(cur){return !cur.dl&&!cur.co&&!cur.hold}
+/* a mirror agrees with the title it was read from: the title's one serial, or nothing */
+G.alignOne=function(id,title){var t=G.read(title),want=t.serial||'';
+return tx(id,function(cur){if(String(cur.cal||'')!==String(title||''))return;      /* this device is looking at an older title */
+if(!mine(cur)||!live(cur)||norm(cur.sn)===want)return;return want||null},
+function(was,now){return now?('Serial number '+was+' \u2192 '+now+' (changed in the calendar title)'):('Serial number '+was+' taken back (the calendar title no longer has it)')})
+.then(function(o){if(!o)return false;if(o.now)G.n.followed++;else G.n.taken++;
+log(o.now?'follow':'take',id,o.was,o.now);G.form(id,o.was,o.now);return true})};
+/* an empty SN takes the serial of its own title */
+G.fillOne=function(id,title,s){
+return tx(id,function(cur){if(String(cur.cal||'')!==String(title||''))return;
+if(norm(cur.sn)||norm(cur.sn_cal)===s||!live(cur)||!cur.gcalId)return;return s},
+function(was,now){return 'Serial number '+now+' taken from the calendar title'})
+.then(function(o){if(!o)return false;log('fill',id,'',o.now);G.form(id,'',o.now);G.n.filled++;return true})};
+
+/* is every device that is online on a build that knows about calendar-given serials? (the app's presence list: one entry
+   per open device with its build, refreshed every minute, removed when it disconnects) */
+G.fleet=function(){try{if(typeof db==='undefined'||!db||typeof db.ref!=='function')return Promise.resolve(true);
+return Promise.resolve(db.ref('presence').once('value')).then(function(s){var v=(s&&typeof s.val==='function'&&s.val())||{},now=Date.now(),old=null;
+Object.keys(v).forEach(function(k){var p=v[k];if(p&&p.ts&&now-p.ts<5*60*1000&&p.build&&Number(p.build)<G.MIN)old=String(p.name||k)});
+G.wait=old;return !old},function(){G.wait=null;return true})}catch(e){return Promise.resolve(true)}};
+function from(){var d=new Date();d.setDate(d.getDate()-7);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+/* the serial this ticket should get, or null */
+G.want=function(r,all,since){
+if(!r||!r.gcalId||!r.cal||norm(r.sn)||!live(r)||gone(r))return null;
+var d=String(r.dd||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<(since||from()))return null;
+var t=G.read(r.cal);if(!t.serial)return null;
+if(norm(r.sn_cal)===t.serial)return null;                          /* the calendar gave this one and a person cleared it */
+if((all||ADDED).some(function(x){return x&&!sameId(x.i,r.i)&&!x.dl&&!x.co&&!gone(x)&&norm(x.sn)===t.serial}))return null; /* never two open tickets with one serial */
+return t.serial};
+/* after every sync and audit */
+G.pass=function(){if(!G.on()||!office())return Promise.resolve(null);G.n.passes++;
+var jobs=[],fills=[],since=from(),claimed={},todo=G.todo,pool=ADDED;G.todo={};
+try{if(typeof AD==='function')pool=AD()}catch(e){}                    /* every ticket of the app, old hand-made ones included */
+try{ADDED.forEach(function(r){try{if(!r||gone(r)||!r.cal||!live(r))return;var id=r.i;
+if(mine(r)||todo[String(id)]){var t=G.read(r.cal);if(todo[String(id)]||norm(r.sn)!==(t.serial||''))jobs.push(G.alignOne(id,r.cal));return}   /* a mirror goes by its title, linked or not */
+if(!r.gcalId)return;
+var s=G.want(r,pool,since);if(s&&!claimed[s]){claimed[s]=1;fills.push([id,r.cal,s])}}catch(e){console.warn('[dt106] pass',e)}})}catch(e){}
+var gate=fills.length?G.fleet():Promise.resolve(true);
+return gate.then(function(ok){if(ok)fills.forEach(function(f){jobs.push(G.fillOne(f[0],f[1],f[2]))});else G.n.held+=fills.length;
+return Promise.all(jobs)}).then(function(a){var n=a.filter(Boolean).length;G.n.left+=a.length-n;return {tried:a.length,written:n,held:G.wait}})};
+
+/* \u2500\u2500 the ticket form: a box the person has not typed in shows and saves the calendar's value \u2500\u2500 */
+function box(){try{return (typeof document!=='undefined')?document.getElementById('e_sn'):null}catch(e){return null}}
+G.form=function(id,was,now){try{if(typeof curRec==='undefined'||!curRec||!sameId(curRec.i,id))return false;var i=box();
+if(!i||typeof i.value!=='string'||i.value!==i.defaultValue||i.value.trim()!==String(was||''))return false;
+i.value=String(now||'');i.defaultValue=i.value;return true}catch(e){return false}};
+G.merge=function(){try{if(typeof curRec==='undefined'||!curRec)return false;var i=box();
+if(!i||typeof i.value!=='string'||i.value!==i.defaultValue)return false;   /* the person typed in the box: their value stands */
+var r=rec(curRec.i);if(!r)return false;var held=norm(r.sn);
+if(held===i.value.trim()||held!==norm(r.sn_cal))return false;              /* only a value the calendar gave, or took back */
+i.value=held;i.defaultValue=held;return true}catch(e){return false}};
+
+/* \u2500\u2500 hooks (each keeps the app's own function and calls it unchanged) \u2500\u2500 */
+if(typeof gcalDeliveryDD==='function'){G._dd=gcalDeliveryDD;
+gcalDeliveryDD=function(ev,parsed){try{G.pre(ev)}catch(e){console.warn('[dt106] pre',e)}return G._dd.apply(this,arguments)}}
+if(typeof gcalRepairCrossLinks==='function'){G._rep=gcalRepairCrossLinks;
+gcalRepairCrossLinks=function(){var kept=G.aside();try{return G._rep.apply(this,arguments)}finally{G.back(kept)}}}
+if(typeof autoDedupByGcalId==='function'){G._ad=autoDedupByGcalId;
+autoDedupByGcalId=function(){var me=this,a=arguments;return Promise.resolve(G._ad.apply(me,a)).then(function(v){
+try{G.pass().then(null,function(e){console.warn('[dt106] pass',e)})}catch(e){console.warn('[dt106] pass',e)}return v})}}   /* started, not waited for: a write that has to wait for the connection never holds the sync */
+if(typeof gatherEdits==='function'){G._ge=gatherEdits;
+gatherEdits=function(){try{G.merge()}catch(e){}return G._ge.apply(this,arguments)}}
+
+console.log('%c[BUILD 106] dt106 ready'+(G.on()?'':' (off on this device)'),'color:#fff;background:#134A63;padding:2px 6px;border-radius:3px');
+}catch(e){console.error('[dt106] failed to start \u2014 the app stays as build 105',e)}})();
+</script>
+<!-- ════════ /BUILD 106 ════════ -->
 
 </body></html>
