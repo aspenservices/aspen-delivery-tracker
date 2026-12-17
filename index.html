@@ -2183,8 +2183,8 @@ const db=firebase.database();
 // Every other open client is listening and, on seeing a higher build, force-reloads
 // itself with a cache-busting URL so it pulls the fresh file from GitHub Pages. This
 // guarantees every user is on the newest version without anyone re-uploading anything.
-const APP_BUILD   = 2026121502;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
-const APP_VERSION = 'v2026.12.15 (build 106) — Serial desde el calendario: al leer el calendario, el campo Serial Number toma el serial del título y lo sigue si lo corrigen; nunca pisa uno escrito a mano. Incluye el build 105: Adjuntos completos: «.eml (advanced)» ya no arma el correo sin lo que no cargó sin avisar; las fotos guardadas se leen en un solo sitio, con segundo intento y un motivo claro. Incluye el build 104: El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
+const APP_BUILD   = 2026121601;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
+const APP_VERSION = 'v2026.12.16 (build 107) — Lo que faltó, desde Mark as Delivered: al marcar la entrega el técnico dice qué faltó (botones o nota) y se crea solo el ticket pendiente en Service Log, con aviso a la oficina; el diálogo Nota reconoce más frases. Incluye el build 106: Serial desde el calendario: al leer el calendario, el campo Serial Number toma el serial del título y lo sigue si lo corrigen; nunca pisa uno escrito a mano. Incluye el build 105: Adjuntos completos: «.eml (advanced)» ya no arma el correo sin lo que no cargó sin avisar; las fotos guardadas se leen en un solo sitio, con segundo intento y un motivo claro. Incluye el build 104: El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
 console.log('%c[VERSION] Aspen Delivery Tracker '+APP_VERSION+' — build '+APP_BUILD,'color:#fff;background:#D4772C;padding:2px 8px;border-radius:4px;font-weight:700');
 const dbAppMeta=db.ref('app_meta/build');
 
@@ -23040,5 +23040,164 @@ console.log('%c[BUILD 106] dt106 ready'+(G.on()?'':' (off on this device)'),'col
 }catch(e){console.error('[dt106] failed to start \u2014 the app stays as build 105',e)}})();
 </script>
 <!-- ════════ /BUILD 106 ════════ -->
+
+<!-- ════════ BUILD 107 · WHAT WAS MISSING, SAID WHILE MARKING THE DELIVERY ════════ -->
+<!-- The Mark as Delivered window asks "Anything missing?" (the chips of the Problem sheet) and carries the switch of build 91. A chip, or a note that says something is missing,
+     stamps the note, alerts the office and creates the pending Service Log ticket with the build 91 engine. The note switch knows more sentences. Off on one device: ?dt107=off -->
+<style id="dt107Style">
+/* build 107 · the question and the switch inside "Mark as Delivered?" (chips and switch keep the look of the Problem sheet, build 91) */
+#tech-deliver-modal .t107-q{text-align:left;margin:2px 0 12px}
+#tech-deliver-modal .t107-l{font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:6px}
+#tech-deliver-modal .t107-chips{gap:6px}
+#tech-deliver-modal .t107-chips button{min-height:44px;padding:0 12px}
+#tech-deliver-modal .t107-tog{margin:10px 0 12px;text-align:left}
+#tech-deliver-modal .t107-tog label{min-height:44px;box-sizing:border-box}
+</style>
+<script id="dt107">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 107 \u00B7 dt107 \u2014 what was missing, said while marking the delivery
+   (reported 16 dic 2026: "the tech writes that something was missing and no ticket is created")
+
+   The tech has three places to write. Build 91 connected the automatic Service Log ticket to two of them (the Problem
+   sheet and the Nota dialog). The third, the notes box of "Mark as Delivered?", saved loose text: no stamp, no alert
+   for the office, no ticket. This block connects it:
+     \u00B7 the window asks "Anything missing?" (the six items of the Problem sheet) and carries the switch of build 91.
+       The switch turns on by itself with a chip, or when what the tech ADDED to the box says something is missing,
+       owed or damaged. A change by hand wins.
+     \u00B7 on Confirm, a report (a chip, added text that says so, or the switch on with added text) is stamped
+       "[date time \u2014 tech] \u2026" into the box BEFORE the app's own confirm runs, so it travels in the same write as the
+       delivered mark and in the app's own offline queue. A normal note is saved exactly as in build 106.
+     \u00B7 after a confirm that really happened: issue (chips), alert for the office, and \u2014 with the switch on \u2014 the
+       marker svc_want; the build 91 engine creates the ticket (create only, one open ticket per delivery).
+     \u00B7 alert and marker are also kept in a small list on the phone (dt107_q) and put back with the app's own sweep
+       until the delivery shows them: a phone that closes with no signal loses nothing.
+     \u00B7 the note switch (here and in the Nota dialog) knows more sentences.
+     \u00B7 found on the way (it was already so in build 106): the app's re-send list for single fields
+       (aspen_pending_ops) could still hold an OLDER Delivered Notes text written by this same phone a moment before
+       (Problem sheet) and send it again over a note saved right after through the delivered mark or the Nota dialog,
+       which do not pass through that list. After either of them, the list is given the text the delivery has now.
+   Nothing of builds \u2264106 is edited.            Off on one device: ?dt107=off (localStorage.dt107_off='1').
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){'use strict';var W=window;if(W.dt107&&W.dt107.v===107)return;
+var G=W.dt107={v:107,S:null};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+try{var m0=/[?&]dt107=(on|off)\b/.exec(location.search||'');if(m0)lsSet('dt107_off',m0[1]==='off'?'1':null)}catch(e){}
+var V=W.dt91;if(!V||typeof V.hit!=='function'||typeof V.want!=='function'||typeof V.ensure!=='function')return;   /* needs the build 91 engine */
+G.set=function(on){lsSet('dt107_off',on?null:'1')};
+G.on=function(){return ls('dt107_off')!=='1'&&(typeof V.on!=='function'||V.on())};
+var L=function(es,en){return typeof _L==='function'?_L(es,en):en};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function find(id){try{return findRecById(id)}catch(e){return null}}
+function who(){try{return (currentUser&&currentUser.name)||'Tech'}catch(e){return 'Tech'}}
+/* the stamp the app's Tech Notes reader parses: [12/16/2026 7:20 PM \u2014 Rafael] */
+function stamp(d){var h=d.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+' '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
+var KEYS=['cover','steps','lifter','chem','rail','other'];
+
+/* \u2500\u2500 words: more ways of saying "someone has to come back" (also used by the Nota dialog of build 91) \u2500\u2500 */
+var ITEM='(?:cover|tapa|cobertor|lifter|levantador|steps?|escal[o\u00f3]n(?:es)?|gradas?|handrail|pasamanos|baranda|qu[i\u00ed]micos?|chemicals?|filtros?|filters?|almohadas?|pillows?)';
+G.MORE=new RegExp('no (?:lo |la |los |las |le |les )?traj\\w+|no ven[i\u00ed]an?\\b|no llegaron\\b|hay que (?:regresar|volver|traer|llevar)|(?:regresar|volver) a (?:dejar|traer|instalar|poner|entregar)|(?:le|les) debemos|se (?:le|les) debe\\b'+
+'|\\bowe[sd]?\\b|back ?order(?:ed)?|\\bneeds? to (?:bring|come back|return|drop off|deliver)|\\bcome back (?:to|with|for)\\b|\\bbring (?:it |them |the \\w+ )?(?:back|later|next)|not included|wasn\'?t included|por entregar|sin entregar|pendientes? de (?:entregar|traer|llevar)'+
+'|'+ITEM+'[^.\\n]{0,40}\\b(?:pendientes?|pending)\\b|\\b(?:pendientes?|pending|still needs?|needs?|necesitan?)\\b[^.\\n]{0,40}'+ITEM,'i');
+G.NOT=/nada pendiente|nothing (?:is |was )?pending|no (?:hac[i\u00ed]a|hizo|hace) falta nada|no need to (?:come|return|bring)/i;
+var hit91=V.hit;
+V.hit=function(t){t=String(t||'');if(ls('dt107_off')==='1')return hit91(t);
+if(G.NOT.test(t))return false;return hit91(t)||G.MORE.test(t)};
+
+/* what the tech added to a box that opened with text in it */
+G.added=function(val,orig){val=String(val||'').trim();orig=String(orig||'').trim();if(!orig)return val;if(val===orig)return '';
+return val.indexOf(orig)===0?val.slice(orig.length).trim():val};
+G.items=function(){var m=document.getElementById('tech-deliver-modal');if(!m)return [];
+return Array.prototype.slice.call(m.querySelectorAll('.t107-chips button.on')).map(function(b){return b.getAttribute('data-i')})};
+
+/* \u2500\u2500 the window \u2500\u2500 */
+var OFF=function(){return L('Act\u00edvalo si hace falta una visita de servicio.','Turn it on if this needs a service visit.')},
+HIT=function(){return L('Falt\u00f3 o se da\u00f1\u00f3 algo: se va a crear el ticket. Ap\u00e1galo si no hace falta.','Something is missing or damaged: the ticket will be created. Turn it off if it is not needed.')};
+G.paint=function(id){if(!G.on())return;var m=document.getElementById('tech-deliver-modal'),ta=document.getElementById('tdv_notes');
+if(!m||m.classList.contains('hidden')||!ta||m.querySelector('.t107-q'))return;var r=find(id);if(!r||r.dl)return;
+var S=G.S={id:String(id),orig:String(ta.value||''),touched:false,done:false};
+var q=document.createElement('div');q.className='t107-q';
+q.innerHTML='<div class="t107-l">'+esc(L('\u00bfFalt\u00f3 algo?','Anything missing?'))+'</div><div class="t91-chips t107-chips" role="group" aria-label="'+esc(L('Qu\u00e9 falt\u00f3','What is missing'))+'">'+
+KEYS.map(function(k){return '<button type="button" data-i="'+k+'" aria-pressed="false">'+esc(V.itemLbl(k))+'</button>'}).join('')+'</div>';
+var lab=ta.previousElementSibling;(lab&&lab.tagName==='LABEL'?lab:ta).insertAdjacentElement('beforebegin',q);
+var row=document.createElement('div');row.className='t91-tog t107-tog';
+row.innerHTML=V.open(r)?'<div class="t91-has">'+esc(L('Esta entrega ya tiene un ticket en Service Log. Tu reporte le llega igual a la oficina.','This delivery already has a Service Log ticket. Your report still goes to the office.'))+'</div>':
+'<label><input type="checkbox" id="t107want"><span><b>'+esc(L('Crear el ticket en Service Log','Create the Service Log ticket'))+'</b><small>'+esc(OFF())+'</small></span></label>';
+var mic=ta.nextElementSibling;((mic&&mic.classList&&mic.classList.contains('dt85-mic'))?mic:ta).insertAdjacentElement('afterend',row);   /* under the Dictate row when there is one */
+var cb=row.querySelector('input'),sm=row.querySelector('small');
+var sync=function(){if(!cb||S.touched)return;var h=G.items().length>0||V.hit(G.added(ta.value,S.orig));cb.checked=h;row.classList.toggle('hit',h);if(sm)sm.textContent=h?HIT():OFF()};
+Array.prototype.forEach.call(q.querySelectorAll('button'),function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);sync()})});
+ta.addEventListener('input',sync);if(cb)cb.addEventListener('change',function(){S.touched=true})};
+
+/* \u2500\u2500 what Confirm is about to report (null = a normal note: build 106) \u2500\u2500 */
+G.plan=function(id,ta,S){var r=find(id);if(!r||r.dl)return null;
+var items=G.items(),extra=G.added(ta.value,S.orig),cb=document.getElementById('t107want');
+var has=items.length>0||!!extra,hit=items.length>0||(!!extra&&V.hit(extra)),want=!!(cb&&cb.checked)&&has;
+if(!hit&&!want)return null;
+var now=new Date(),t=now.getTime(),by=who();
+var entry=items.length?('['+stamp(now)+' \u2014 '+by+'] \u26a0 '+L('Falt\u00f3','Missing item')+': '+items.map(V.itemLbl).join(', ')+(extra?': '+extra:'')):('['+stamp(now)+' \u2014 '+by+']\n'+extra);
+var val=String(ta.value||'').trim(),orig=String(S.orig||'').trim(),base=(orig&&val.indexOf(orig)===0)?orig:'';
+return {dn:base?base+'\n\n'+entry:entry,e:{t:t,by:by,kind:items.length?'missing':'note',items:items,note:extra?extra.slice(0,600):null,want:want&&!V.open(r),ts:t}}};
+
+/* \u2500\u2500 the small list kept on the phone \u2500\u2500 */
+var QK='dt107_q';
+G.q=function(){try{var o=JSON.parse(ls(QK)||'{}');return (o&&typeof o==='object')?o:{}}catch(e){return {}}};
+function qSet(o){lsSet(QK,Object.keys(o).length?JSON.stringify(o):null)}
+/* does the delivery already show this report? */
+G.has=function(r,e){if(!r||!e)return false;
+var alerted=(+r.attention_at>=e.t)||(+r.attention_ack_ts>=e.t)||(r.tn_fu&&+r.tn_fu.at>=e.t);
+var ticket=!e.want||(r.svc_want&&+r.svc_want.t===e.t)||(r.svc_auto&&+r.svc_auto.t===e.t)||V.open(r);
+return !!(alerted&&ticket)};
+/* alert, issue and marker for one report; safe to run again */
+G.apply=function(id,e){var r=find(id);if(!r||!e||!e.t)return 'none';
+var f={},seen=(+r.attention_at>=e.t)||(+r.attention_ack_ts>=e.t)||(r.tn_fu&&+r.tn_fu.at>=e.t);
+if(!seen){f.needs_attention=true;f.attention_at=e.t}
+if(e.kind==='missing'){var iss=Array.isArray(r.issues)?r.issues:[];
+if(!iss.some(function(x){return x&&+x.t===e.t}))f.issues=iss.concat([{t:e.t,cat:'missing',items:(e.items&&e.items.length)?e.items:null,note:e.note||null,by:e.by}])}
+if(Object.keys(f).length)saveTicketFields(id,f);
+if(!e.want)return 'report';
+var cur=find(id)||r;if(V.open(cur)||(cur.svc_auto&&+cur.svc_auto.t===e.t))return 'exists';
+if(!(cur.svc_want&&+cur.svc_want.t===e.t))V.want(id,{t:e.t,by:e.by,at:e.t,kind:e.kind,items:e.items||[],note:e.note||''});
+return 'want'};
+G.sweep=function(){try{if(typeof _fbConn!=='undefined'&&!_fbConn)return;if(typeof _dataSynced==='function'&&!_dataSynced())return;
+var o=G.q(),ids=Object.keys(o);if(!ids.length)return;var changed=false;
+ids.forEach(function(id){var e=o[id],r=find(id);
+if(!e||!e.t||Date.now()-e.t>7*24*3600*1000){delete o[id];changed=true;return}
+if(!r)return;
+if(G.has(r,e)){delete o[id];changed=true;return}
+if(!r.dl){if(typeof _pdlHas==='function'&&_pdlHas(id))return;delete o[id];changed=true;return}   /* the delivery was taken back: nothing to put back */
+if(G.apply(id,e)==='want')V.ensure(id)});
+if(changed)qSet(o)}catch(err){console.warn('[dt107] sweep',err)}};
+if(typeof _pdlSweep==='function'){var _ps=_pdlSweep;_pdlSweep=function(){var r=_ps.apply(this,arguments);G.sweep();return r}}   /* same moments as the app's own queue: start, every minute, signal back */
+
+/* the app's re-send list for single fields may still hold an older Delivered Notes text of this phone (Problem sheet a moment
+   ago). "Mark as Delivered" and the Nota dialog save the notes without passing through that list, so it would send the older
+   text again over them. Give the list the text the delivery has now. */
+G.syncDn=function(id){try{if(typeof _pqAll!=='function'||typeof _pqSet!=='function')return false;var o=_pqAll(),op=o[String(id)],r=find(id);
+if(!r||!op||!op.f||!('dn' in op.f))return false;var cur=(r.dn==null?null:r.dn);if(op.f.dn===cur)return false;
+if(typeof cur==='string'&&cur.length>2000){delete op.f.dn;if(!Object.keys(op.f).length)delete o[String(id)]}else{op.f.dn=cur;op.ts=Date.now()}
+_pqSet(o);return true}catch(e){return false}};
+
+/* \u2500\u2500 hooks \u2500\u2500 */
+if(typeof W.techMarkDelivered==='function'){var _md=W.techMarkDelivered;W.techMarkDelivered=function(id){var r=_md.apply(this,arguments);try{G.paint(id)}catch(e){console.warn('[dt107] window',e)}return r}}
+if(typeof W.techConfirmDelivered==='function'){var _cd=W.techConfirmDelivered;W.techConfirmDelivered=function(id){
+var S=G.S,ta=document.getElementById('tdv_notes'),plan=null,raw=null;
+try{if(G.on()&&S&&!S.done&&String(S.id)===String(id)&&ta&&document.querySelector('#tech-deliver-modal .t107-q'))plan=G.plan(id,ta,S)}catch(e){console.warn('[dt107] plan',e);plan=null}
+if(plan){raw=ta.value;ta.value=plan.dn}
+var out;try{out=_cd.apply(this,arguments)}finally{
+try{var rec=find(id),m=document.getElementById('tech-deliver-modal'),done=!!(rec&&rec.dl&&m&&m.classList.contains('hidden'));
+if(done&&G.on())G.syncDn(id);
+if(plan){
+if(!done){ta.value=raw}                                            /* the app stopped the confirmation (photos): put the tech's text back */
+else{S.done=true;var e=plan.e,o=G.q();o[String(id)]=e;qSet(o);
+try{pushActivity(id,e.kind==='missing'?('Problem reported by '+e.by+': '+L('Falt\u00f3','Missing item')+(e.items.length?': '+e.items.map(V.itemLbl).join(', '):'')):('Note for the office at delivery by '+e.by))}catch(x){}
+var res=G.apply(id,e);
+if(res==='want'){showToast('\u2713 '+L('La oficina ya lo sabe. Creando el ticket en Service Log\u2026','The office has been notified. Creating the Service Log ticket\u2026'));V.ensure(id).then(V.toast)}
+else showToast('\u2713 '+L('La oficina ya lo sabe','The office has been notified'))}}}catch(e2){console.warn('[dt107] confirm',e2)}}
+return out}}
+if(typeof W.techSaveNote==='function'){var _sn=W.techSaveNote;W.techSaveNote=function(id){var r=_sn.apply(this,arguments);try{if(G.on())G.syncDn(id)}catch(e){}return r}}
+})();
+</script>
+<!-- ════════ /BUILD 107 ════════ -->
 
 </body></html>

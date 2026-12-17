@@ -8,7 +8,7 @@
  * normally need to — index.html is network-first, so new deploys are picked up automatically
  * while online. Bumping just clears the offline fallback copy.
  */
-const CACHE_VERSION = 'aspen-delivery-v51'; // 2026-12-15 - build 106
+const CACHE_VERSION = 'aspen-delivery-v52'; // 2026-12-16 - build 107
 const CACHE_PREFIX = 'aspen-delivery-';
 const APP_SHELL = './index.html';
 
