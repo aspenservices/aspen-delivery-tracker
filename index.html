@@ -2183,8 +2183,8 @@ const db=firebase.database();
 // Every other open client is listening and, on seeing a higher build, force-reloads
 // itself with a cache-busting URL so it pulls the fresh file from GitHub Pages. This
 // guarantees every user is on the newest version without anyone re-uploading anything.
-const APP_BUILD   = 2026121601;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
-const APP_VERSION = 'v2026.12.16 (build 107) — Lo que faltó, desde Mark as Delivered: al marcar la entrega el técnico dice qué faltó (botones o nota) y se crea solo el ticket pendiente en Service Log, con aviso a la oficina; el diálogo Nota reconoce más frases. Incluye el build 106: Serial desde el calendario: al leer el calendario, el campo Serial Number toma el serial del título y lo sigue si lo corrigen; nunca pisa uno escrito a mano. Incluye el build 105: Adjuntos completos: «.eml (advanced)» ya no arma el correo sin lo que no cargó sin avisar; las fotos guardadas se leen en un solo sitio, con segundo intento y un motivo claro. Incluye el build 104: El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
+const APP_BUILD   = 2026121802;            // ⬆️ INCREASE THIS NUMBER EVERY TIME YOU DEPLOY
+const APP_VERSION = 'v2026.12.18 (build 109) — La ciudad vuelve a salir (Today, tabla, pizarra de TV, hoja del clima) y el mes cabe otra vez en pantalla cuando hay semanas ligeras. Incluye el build 108: Serial y dirección en el calendario: las tarjetas del mes muestran el serial junto al modelo y la dirección debajo (también en Despacho y en la lista del día en el teléfono). Incluye el build 107: Lo que faltó, desde Mark as Delivered: al marcar la entrega el técnico dice qué faltó (botones o nota) y se crea solo el ticket pendiente en Service Log, con aviso a la oficina; el diálogo Nota reconoce más frases. Incluye el build 106: Serial desde el calendario: al leer el calendario, el campo Serial Number toma el serial del título y lo sigue si lo corrigen; nunca pisa uno escrito a mano. Incluye el build 105: Adjuntos completos: «.eml (advanced)» ya no arma el correo sin lo que no cargó sin avisar; las fotos guardadas se leen en un solo sitio, con segundo intento y un motivo claro. Incluye el build 104: El link del cliente: un solo link por entrega que no cambia solo, vence después de la entrega, la página reintenta y dice qué hacer. Incluye el build 103: Técnico: miniatura del modelo, guía de fotos, requisitos en grande, un día sin señal, orden de ruta de la oficina, deshacer «entregada» y entrada con caras y teclado. Incluye el build 102: Ticket con pestañas, línea de tiempo, antes y después, ¿cabe?, historial del cliente y entrega desde una factura. Incluye el build 101: El cliente confirma el día en su página o pide otro; la oficina lo ve en el ticket y en Follow-up; visita de 2 semanas y reseña después de entregar. Incluye los builds 96 a 100.'; // human-readable label (shown in console)
 console.log('%c[VERSION] Aspen Delivery Tracker '+APP_VERSION+' — build '+APP_BUILD,'color:#fff;background:#D4772C;padding:2px 8px;border-radius:4px;font-weight:700');
 const dbAppMeta=db.ref('app_meta/build');
 
@@ -23199,5 +23199,149 @@ if(typeof W.techSaveNote==='function'){var _sn=W.techSaveNote;W.techSaveNote=fun
 })();
 </script>
 <!-- ════════ /BUILD 107 ════════ -->
+
+<!-- ════════ BUILD 108 · SERIAL NUMBER AND ADDRESS ON THE CALENDAR CARDS ════════ -->
+<!-- The cards of the Month calendar (and of Dispatch, and the phone's day list) show the serial next to the model and the address under it. Read only: the painter of build 84 is wrapped and its HTML completed; nothing is written anywhere. Off on one device: ?dt108=off (localStorage.dt108_off='1'). -->
+<style id="dt108Style">
+html:not(.dt108-off) .dt84-ev .s.s108{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0;white-space:nowrap;overflow:hidden}
+html:not(.dt108-off) .dt84-ev .s108 .m108{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html:not(.dt108-off) .dt84-ev .s108 .n108{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--dt84-ink);font-variant-numeric:tabular-nums}
+html:not(.dt108-off) .dt84-ev .a108{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;min-width:0;margin-top:1px;font-size:11.5px;line-height:1.3;color:var(--dt84-mute)}
+html:not(.dt108-off) .dt84-ev .a108 .c108{display:none}
+html:not(.dt108-off):not(.dt98-off) #dt98day .dt84-ev.e98 .a108{display:block!important;grid-column:1 / -1;grid-row:3;margin:0;overflow:visible;white-space:normal;font-size:12.5px;line-height:1.35;color:var(--text-secondary)}
+html:not(.dt108-off):not(.dt98-off) #dt98day .dt84-ev.e98 .a108 br{display:none}
+html:not(.dt108-off):not(.dt98-off) #dt98day .dt84-ev.e98 .a108 .c108{display:inline}
+</style>
+<script id="dt108">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 108 \u00B7 dt108 \u2014 serial number and address on the cards of the Month calendar
+   (asked 18 dic 2026, with a picture of the Month view: "que los tickets tengan el serial number en el calendario,
+    en esta vista, tambi\u00E9n la direcci\u00F3n")
+
+   One painter draws those cards: card(e,opt) of build 84, published as dt84._cal.card and looked up at every call by
+   the month of build 87. Its second row was "city \u00B7 model" (the serial only when both were empty) and the street was
+   never on the card. This block wraps that painter and completes the HTML it returns, before it reaches the page:
+     \u00B7 row 2 becomes  model + "SN 12345"   (either one alone when the other is missing)
+     \u00B7 a new row under it: the address as typed in the ticket \u2014 street, then city/state/ZIP. With no address in the
+       ticket, the row shows what the card used to show as "city" (the ZIP read from the calendar title).
+     \u00B7 a card with neither serial nor address is returned exactly as build 84 painted it.
+   Not touched: the card's own tooltip, click, drag attributes and classes (build 98 reads the tooltip for the phone's
+   day list; moves go through calCellDrop as always); the small cards of Crews (opt.compact); the Week and Day views.
+   Read only: nothing is written to the database, the calendar or the phone.
+   If the expected markup is not found, or anything fails, the original HTML is returned.
+   Nothing of builds \u2264107 is edited.            Off on one device: ?dt108=off (localStorage.dt108_off='1').
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){'use strict';var W=window;if(W.dt108&&W.dt108.v===108)return;
+var G=W.dt108={v:108};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+try{var m0=/[?&]dt108=(on|off)\b/.exec(location.search||'');if(m0)lsSet('dt108_off',m0[1]==='off'?'1':null)}catch(e){}
+G.on=function(){return ls('dt108_off')!=='1'};
+function mark(){try{document.documentElement.classList.toggle('dt108-off',!G.on())}catch(e){}}
+G.set=function(on){lsSet('dt108_off',on?null:'1');mark();try{if(typeof renderCalendar==='function')renderCalendar()}catch(e){}};
+mark();
+var X=W.dt84;if(!X||!X._cal||typeof X._cal.card!=='function')return;   /* needs the painter of build 84 */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function clean(s){return String(s==null?'':s).replace(/\s+/g,' ').replace(/^[\s,]+|[\s,]+$/g,'')}
+
+/* the address of a ticket as the card shows it: {a1: street, a2: city/state/ZIP or '', full} \u2014 or null */
+G.addr=function(r){var lines=String(r&&r.st||'').replace(/\r/g,'').split('\n').map(clean).filter(Boolean);
+if(!lines.length){var c='';try{c=clean(X.city(r))}catch(e){}return c?{a1:c,a2:'',full:c}:null}
+var a1,a2='';
+if(lines.length>1){a1=lines[0];a2=clean(lines.slice(1).join(', '))}
+else{var t=lines[0],i=t.indexOf(',');if(i>0&&clean(t.slice(i+1))){a1=clean(t.slice(0,i));a2=clean(t.slice(i+1))}else a1=t}
+if(!a1){a1=a2;a2=''}
+return a1?{a1:a1,a2:a2,full:a2?a1+', '+a2:a1}:null};
+G.sn=function(r){return clean(r&&r.sn)};
+G.model=function(r){return clean(String(r&&r.sp||'').split(',')[0])};
+
+var ROW=/<div class="s">([^<]*)<\/div><div class="f">/;
+G.base=X._cal.card;
+G.card=function(e,opt){var h=G.base.apply(this,arguments);
+try{if(!G.on()||(opt&&opt.compact)||!e||!e.r||typeof h!=='string')return h;
+var m=ROW.exec(h);if(!m)return h;
+var r=e.r,sn=G.sn(r),a=G.addr(r);if(!sn&&!a)return h;
+var model=G.model(r);
+var row=(model||sn)?'<div class="s s108">'+(model?'<span class="m108">'+esc(model)+'</span>':'')+(model&&sn?' ':'')+(sn?'<span class="n108">SN '+esc(sn)+'</span>':'')+'</div>':'<div class="s"></div>';
+var adr=a?'<div class="a108" title="'+esc(a.full)+'"><span class="a1">'+esc(a.a1)+'</span>'+(a.a2?'<span class="c108">, </span><br><span class="a2">'+esc(a.a2)+'</span>':'')+'</div>':'';
+return h.slice(0,m.index)+row+adr+'<div class="f">'+h.slice(m.index+m[0].length)}catch(err){return h}};
+X._cal.card=G.card;
+try{console.log('%c[BUILD 108] dt108 ready','color:#fff;background:#C25E1B;padding:2px 6px;border-radius:3px')}catch(e){}
+})();
+</script>
+<!-- ════════ /BUILD 108 ════════ -->
+
+<!-- ════════ BUILD 109 · THE CITY READER, AND THE MONTH THAT FITS AGAIN ════════ -->
+<!-- dt84.city reads the city from an address typed the usual way ("City, MO 63021" on its own line): Today cards, table, TV board and weather sheet show it again. When the month is taller than the screen, light weeks give their room (floor 104 to 64 px). Read only. Off on one device: ?dt109=off (localStorage.dt109_off='1'). -->
+<style id="dt109Style">
+@media (min-width:701px){
+html:not(.dt109-off):not(.dt95-off) .dt84-month.m87.roll.tight109{grid-template-rows:35px repeat(var(--rows,5),minmax(64px,auto))}
+html:not(.dt109-off) body.dt87 .dt84-month.m87.tight109:not(.roll) .dc{min-height:64px}
+}
+html:not(.dt109-off) .dt84-tcell b,html:not(.dt109-off) .dt84-tcell small{line-height:1.25}
+</style>
+<script id="dt109">
+/* \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   BUILD 109 \u00B7 dt109 \u2014 the city reader, and the month that fits again
+   (asked 18 dic 2026 after the build 108 report: "Repara todo")
+
+   1 \u00B7 The city reader of build 84 (dt84.city) split the address on new lines AND commas and then looked for a piece
+       shaped "City ST". Typed the usual way \u2014 "Ballwin, MO 63021" on its own line \u2014 city and state land in different
+       pieces, nothing matches, and the fallback (the last piece, "MO 63021", minus state and ZIP) is empty. So the
+       city was missing on the Today cards, in the table, on the TV board and in the weather sheet.
+       Here the property dt84.city is replaced by a reader that walks the pieces from the end, drops what is only
+       state / ZIP / country or an apartment line, and returns the first piece left \u2014 unless that piece starts with a
+       number: then it is the street and no city was typed. A piece with a number in it is never taken for a city. With no city, build 84's own fallback (the ZIP of the calendar title) answers.
+   2 \u00B7 With the cards of build 108 a five-week month can be taller than the screen while empty weeks still hold their
+       104 px floor. Only when the month is taller than the screen, dt109.fit() marks the grid `tight109` and the floor
+       becomes 64 px; when the month already fits nothing changes. Set after each paint and on resize. Not on phones
+       (the month is dots there) and not in Dispatch (full screen, its own rows).
+   Read only: nothing is written anywhere. Nothing of builds \u2264108 is edited.
+   Off on one device: ?dt109=off (localStorage.dt109_off='1').
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
+(function(){'use strict';var W=window;if(W.dt109&&W.dt109.v===109)return;
+var G=W.dt109={v:109};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+try{var m0=/[?&]dt109=(on|off)\b/.exec(location.search||'');if(m0)lsSet('dt109_off',m0[1]==='off'?'1':null)}catch(e){}
+G.on=function(){return ls('dt109_off')!=='1'};
+function mark(){try{document.documentElement.classList.toggle('dt109-off',!G.on())}catch(e){}}
+mark();
+
+/* \u2500\u2500 1 \u00B7 the city of an address as a person typed it \u2500\u2500 */
+var STATE=/[\s,]*\b(?:MO|IL|Missouri|Illinois)\b\.?[\s,]*(?:\d{5}(?:-\d{4})?)?\s*$/i;   /* "MO 63021", "Illinois", "MO." */
+var ANYST=/[\s,]*\b[A-Za-z]{2}\b\.?[\s,]*\d{5}(?:-\d{4})?\s*$/;                         /* any two-letter state right before a ZIP */
+var ZIP=/[\s,]*\b\d{5}(?:-\d{4})?\s*$/;
+var COUNTRY=/^(?:usa|u\.s\.a\.?|us|united states(?: of america)?)$/i;
+var UNIT=/^(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room|rear|upper|lower|#)\b/i;   /* "Apt B", "Unit 4": not a city */
+G.cityOf=function(text){var pieces=String(text==null?'':text).replace(/\r/g,'').split(/\n|,/).map(function(x){return x.replace(/\s+/g,' ').trim()}).filter(Boolean);
+for(var i=pieces.length-1;i>=0;i--){var p=pieces[i];var hadState=STATE.test(p)||ANYST.test(p);
+var q=p.replace(STATE,'').replace(ANYST,'').replace(ZIP,'').trim();
+if(!q||COUNTRY.test(q)||UNIT.test(q))continue;   /* only state / ZIP / country, or an apartment line: keep walking back */
+if(/^\d/.test(q))return '';                      /* the street: no city was typed */
+if(/\d/.test(q))continue;                        /* a city has no numbers in it ("Hwy 30", "Gate 12") */
+return (pieces.length>1||hadState)?q:''}         /* one loose piece with no state is not a city ("ZIP 63131") */
+return ''};
+var X=W.dt84;
+if(X&&typeof X.city==='function'){G.baseCity=X.city;
+X.city=function(r){if(!G.on())return G.baseCity.apply(this,arguments);
+try{var st=String(r&&r.st||'').trim();if(st){var c=G.cityOf(st);if(c)return c}
+var o={};if(r)for(var k in r)o[k]=r[k];o.st='';return G.baseCity.call(this,o)   /* build 84's own fallback: the ZIP of the calendar title */
+}catch(e){return G.baseCity.apply(this,arguments)}}}
+
+/* \u2500\u2500 2 \u00B7 the month: light weeks give room only when the month is taller than the screen \u2500\u2500 */
+G.fit=function(){try{var m=document.querySelector('#calBody > .dt84-month.m87');if(!m)return;
+m.classList.remove('tight109');
+if(!G.on()||m.classList.contains('disp')||(W.innerWidth||0)<=700)return;
+var top=m.getBoundingClientRect().top+(W.pageYOffset||document.documentElement.scrollTop||0);
+if(top+m.offsetHeight>(W.innerHeight||0)+0.5)m.classList.add('tight109')}catch(e){}};
+(function(){var o=W.renderCalendar;if(typeof o!=='function')return;
+W.renderCalendar=function(){var r=o.apply(this,arguments);try{G.fit()}catch(e){}return r}})();
+var rt=null;try{W.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(G.fit,120)})}catch(e){}
+G.set=function(on){lsSet('dt109_off',on?null:'1');mark();try{if(typeof renderAll==='function')renderAll();else if(typeof renderCalendar==='function')renderCalendar()}catch(e){}};
+try{console.log('%c[BUILD 109] dt109 ready','color:#fff;background:#C25E1B;padding:2px 6px;border-radius:3px')}catch(e){}
+})();
+</script>
+<!-- ════════ /BUILD 109 ════════ -->
 
 </body></html>
